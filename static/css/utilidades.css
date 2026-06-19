@@ -1,0 +1,770 @@
+/* ========================================== */
+
+/* -------- CONTENEDOR PRINCIPAL ------------ */
+
+/* ========================================== */
+
+.utilidades-container {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding-bottom: 120px;
+    flex: 1;
+}
+
+.utilidades-intro {
+    color: #7f8c8d;
+    font-size: 0.85rem;
+    margin-bottom: 15px;
+    padding-left: 5px;
+    font-weight: 500;
+}
+
+/* ========================================== */
+
+/* ------- TARJETAS DE HERRAMIENTAS --------- */
+
+/* ========================================== */
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    width: 100%;
+}
+
+.tool-card {
+    background-color: #ffffff;
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    gap: 15px;
+    border: 1px solid rgba(0,0,0,0.03);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+.tool-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 150, 136, 0.2);
+}
+
+.tool-icon-bg {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.metronomo-bg {
+    background-color: rgba(0, 150, 136, 0.1);
+    color: var(--color-principal);
+}
+
+.afinador-bg {
+    background-color: rgba(0, 150, 136, 0.1);
+    color: var(--color-principal);
+}
+
+.tool-icon-bg svg {
+    width: 22px;
+    height: 22px;
+}
+
+.tool-info {
+    flex-grow: 1;
+}
+
+.tool-info h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--azul-noche);
+    font-weight: 700;
+}
+
+.tool-info span {
+    font-size: 0.75rem;
+    color: #95a5a6;
+}
+
+.tool-arrow {
+    color: #bdc3c7;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+}
+
+.tool-arrow svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* ========================================== */
+
+/* ------ VENTANA SUPERPUESTA (DRAWER) ------ */
+
+/* ========================================== */
+
+.tool-overlay {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100vh;
+    background-color: #f4f7f9;
+    z-index: 999999 !important;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+}
+
+.tool-overlay.active {
+    transform: translateX(0);
+}
+
+.tool-overlay.hidden-off-screen {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.tool-overlay-header {
+    background-color: #ffffff;
+    padding: 15px 20px;
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    box-shadow: 0 2px 15px rgba(0,0,0,0.03);
+    flex-shrink: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.overlay-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--azul-noche);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: all 0.2s;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.overlay-close-btn:hover {
+    background-color: #f4f7f9;
+    color: var(--color-principal);
+    transform: scale(1.1);
+}
+
+.overlay-close-btn:active {
+    transform: scale(0.95);
+}
+
+.overlay-close-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+.overlay-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--azul-noche);
+}
+
+.tool-workspace {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 20px;
+    padding-bottom: 40px;
+    box-sizing: border-box;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ========================================== */
+
+/* ----- ESTRUCTURA COMÚN DE HERRAMIENTAS --- */
+
+/* ========================================== */
+
+.tuner-wrapper, .metronome-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+    padding-top: 10px;
+}
+
+.tool-display-card {
+    background-color: #ffffff;
+    border-radius: 28px;
+    padding: 35px 20px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.02);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 25px;
+    box-sizing: border-box;
+}
+
+.btn-main {
+    background-color: var(--color-principal);
+    box-shadow: 0 6px 20px rgba(0, 150, 136, 0.3);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    width: 100%;
+    font-size: 1.05rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.btn-main:active {
+    transform: scale(0.96);
+    box-shadow: 0 2px 10px rgba(0, 150, 136, 0.4);
+}
+
+/* ========================================== */
+
+/* --------------- AFINADOR ----------------- */
+
+/* ========================================== */
+
+.note-display {
+    text-align: center;
+    margin-top: 15px;
+}
+
+#note-letter {
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--azul-noche);
+    display: block;
+    line-height: 1;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.03);
+}
+
+.frequency-text {
+    font-size: 1rem;
+    color: #95a5a6;
+    font-family: 'Courier New', monospace;
+    margin-top: 8px;
+    font-weight: 600;
+}
+
+.tuner-display-card {
+    background-color: #ffffff;
+    border-radius: 28px;
+    padding: 35px 20px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.02);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 25px;
+    box-sizing: border-box;
+    position: relative;
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tuner-display-card.tuned {
+    background-color: rgba(0, 150, 136, 0.1) !important;
+    border-color: var(--color-principal) !important;
+    box-shadow: 0 10px 30px rgba(0, 150, 136, 0.3) !important;
+}
+
+.tuner-display-card.tuned #note-letter {
+    color: var(--azul-noche) !important;
+    transition: color 0.3s ease;
+}
+
+.reference-freq-container {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #f0f3f5;
+    padding: 4px 10px;
+    border-radius: 20px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+}
+
+.freq-btn {
+    background: transparent;
+    border: none;
+    color: var(--azul-noche);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s;
+    line-height: 1;
+}
+
+.freq-btn:active {
+    background: #e0e6ea;
+    transform: scale(0.9);
+}
+
+#reference-freq-value {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #7f8c8d;
+    font-family: 'Courier New', monospace;
+    width: 50px;
+    text-align: center;
+}
+
+.tuner-gauge {
+    width: 100%;
+    max-width: 250px;
+    position: relative;
+    padding: 25px 0 35px 0;
+}
+
+.gauge-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: #bdc3c7;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.gauge-arc {
+    height: 6px;
+    border-radius: 3px;
+    position: relative;
+    background: linear-gradient(to right, 
+        #f0f3f5 0%, 
+        #f0f3f5 45%, 
+        rgba(0, 150, 136, 0.35) 45%, 
+        rgba(0, 150, 136, 0.35) 55%, 
+        #f0f3f5 55%, 
+        #f0f3f5 100%
+    );
+}
+
+.needle {
+    position: absolute;
+    width: 4px;
+    height: 35px;
+    background: #e67e22;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%) rotate(0deg);
+    transform-origin: bottom center;
+    transition: left 0.1s ease-out, 
+                background 0.3s;
+    border-radius: 2px;
+}
+
+.perfect-dot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: #bdc3c7;
+    border-radius: 50%;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: all 0.3s;
+    border: 2px solid #fff;
+}
+
+.tool-display-card.tuned .needle {
+    background: var(--color-principal);
+}
+
+.tool-display-card.tuned .perfect-dot {
+    background: var(--color-principal);
+    box-shadow: 0 0 12px var(--color-principal);
+    border-color: transparent;
+}
+
+.wave-visualizer {
+    width: 100%;
+    height: 60px;
+    margin-top: -10px;
+    background: transparent;
+}
+
+.tuner-controls {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.mic-status {
+    font-size: 0.8rem;
+    color: #95a5a6;
+    margin-top: 15px;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* ========================================== */
+
+/* -------------- METRÓNOMO ----------------- */
+
+/* ========================================== */
+
+.play-btn svg {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+}
+
+.bpm-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 260px;
+    margin-bottom: 25px;
+}
+
+.bpm-value-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#bpm-value {
+    font-size: 4.5rem;
+    font-weight: 900;
+    color: var(--azul-noche);
+    line-height: 1;
+    letter-spacing: -2px;
+}
+
+.bpm-label {
+    font-size: 0.85rem;
+    color: #95a5a6;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-top: 5px;
+}
+
+.bpm-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
+    border: 1px solid #f0f3f5;
+    background: #fafbfc;
+    font-size: 1.8rem;
+    color: var(--azul-noche);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.bpm-btn:active {
+    transform: scale(0.9);
+    background: #f0f3f5;
+}
+
+.beat-indicators {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    width: 100%;
+    height: 20px;
+}
+
+.beat-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #f0f3f5;
+    transition: all 0.1s;
+    border: 2px solid transparent;
+}
+
+.beat-dot.accent {
+    background: #e74c3c;
+    transform: scale(1.3);
+    box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);
+}
+
+.beat-dot.active {
+    background: var(--color-principal);
+    transform: scale(1.2);
+    box-shadow: 0 4px 10px rgba(0, 150, 136, 0.3);
+}
+
+.metronome-settings {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 30px;
+    padding: 0 10px;
+    box-sizing: border-box;
+}
+
+#bpm-slider {
+    width: 100%;
+    accent-color: var(--color-principal);
+    cursor: pointer;
+    height: 30px;
+    background: transparent;
+    margin: 0;
+    background: #e0e6ea;
+    border-radius: 3px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+#bpm-slider::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 6px;
+    background: #e0e6ea;
+    border-radius: 10px;
+    border: none;
+}
+
+#bpm-slider::-moz-range-track {
+    width: 100%;
+    height: 6px;
+    background: #e0e6ea;
+    border-radius: 10px;
+    border: none;
+}
+
+#bpm-slider::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 22px;
+    width: 22px;
+    border-radius: 50%;
+    background-color: var(--color-principal);
+    border: 3px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    margin-top: -8px;
+    transition: all 0.2s ease;
+}
+
+#bpm-slider::-webkit-slider-thumb:active {
+    transform: scale(1.15);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.measure-selector {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.measure-label {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+}
+
+.measure-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    background: #ffffff;
+    color: #7f8c8d;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+}
+
+.measure-btn:active {
+    transform: scale(0.9);
+}
+
+.measure-btn.active {
+    background: var(--color-principal);
+    color: #fff;
+    border-color: var(--color-principal);
+    box-shadow: 0 4px 12px rgba(0, 150, 136, 0.3);
+}
+
+.metronome-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 280px;
+    align-items: center;
+}
+
+.tap-btn-subtle {
+    background: transparent;
+    border: 2px solid #bdc3c7;
+    color: #7f8c8d;
+    padding: 12px 24px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-top: 5px;
+    width: 100%;
+    border-radius: 14px;
+}
+
+.tap-btn-subtle:hover {
+    color: var(--color-principal);
+    border-color: var(--color-principal);
+    background-color: rgba(0, 150, 136, 0.08);
+}
+
+.tap-btn-subtle:active {
+    transform: scale(0.96);
+    background-color: rgba(0, 150, 136, 0.08);
+}
+
+.tap-btn-subtle svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.tool-card {
+    cursor: pointer;
+}
+
+.overlay-close-btn svg {
+    stroke-width: 2.5;
+}
+
+/* ========================================== */
+
+/* ----- ANIMACIONES Y MEDIA QUERIES -------- */
+
+/* ========================================== */
+
+@keyframes fadeIn {
+
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+/* ========================================================== */
+
+/* ========================================================== */
+
+@media (min-width: 768px) {
+
+    .utilidades-container {
+        padding: 30px;
+    }
+
+    .tools-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .tool-overlay {
+        width: 100vw;
+        height: 100vh;
+        top: 0;
+        left: 0;
+        background-color: rgba(10, 25, 47, 0.6);
+        backdrop-filter: blur(5px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transform: none !important;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.3s ease, visibility 0.3s;
+    }
+
+    .tool-overlay.active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none !important;
+    }
+
+    .tool-overlay-header {
+        width: 100%;
+        max-width: 420px;
+        border-radius: 24px 24px 0 0;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        flex-shrink: 0;
+    }
+
+    .tool-workspace {
+        width: 100%;
+        max-width: 420px;
+        background-color: #f4f7f9;
+        border-radius: 0 0 24px 24px;
+        flex-grow: 0;
+        max-height: 80vh;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+
+    .tuner-wrapper, .metronome-wrapper {
+        max-width: 340px;
+        padding-top: 0;
+    }
+}

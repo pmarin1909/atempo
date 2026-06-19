@@ -1,0 +1,857 @@
+{% extends "base.html" %}
+
+{% block title %}Atempo - Gestión usuarios{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gestion_usuarios.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/perfil.css') }}">
+{% endblock %}
+
+{% block cabecera %}
+<header class="top-banner-reducido">
+    <h1 class="page-title">Gestión de Usuarios</h1>
+    <div class="spacer-banner"></div>
+</header>
+{% endblock %}
+
+{% block contenido %}
+
+<main class="main-body-reducido">
+    <div class="section-content-centered">
+
+        <div class="users-header">
+            <div class="header-spacer"></div>
+            <button class="btn-primary" id="btn-add-user">
+                <svg>
+                    <use href="#icon-mas"></use>
+                </svg> Añadir Músico
+            </button>
+        </div>
+
+        <div class="search-bar">
+            <svg>
+                <use href="#icon-lupa"></use>
+            </svg>
+            <input type="text" placeholder="Buscar por nombre o instrumento..." id="buscador-usuarios">
+        </div>
+
+        <div class="users-list">
+
+            {% for musico in lista_musicos %}
+            <div class="user-card" data-id="{{ musico.id }}">
+                <div class="user-info">
+                    <div class="user-avatar role-bg-{{ musico.rol }}">
+                        {% if musico.foto %}
+                            <img src="{{ url_for('static', filename='uploads/' + musico.foto) }}?v={{ range(1, 1000) | random }}" class="avatar-img" alt="Perfil">
+                        {% else %}
+                            {{ musico.nombre[0]|upper }}{{ musico.apellidos[0]|upper if musico.apellidos else '' }}
+                        {% endif %}
+                    </div>
+
+                    <div class="user-details">
+                        <span class="user-name">{{ musico.nombre }} {{ musico.apellidos }}</span>
+                        <span class="user-role">
+                            {{ musico.instrumento }}
+                            {% if musico.rol == 'admin' %}
+                            <span class="badge-admin">Admin</span>
+                            {% elif musico.rol == 'director' %}
+                            <span class="badge-admin"
+                                style="color: var(--color-principal); background: rgba(0,150,136,0.1);">Director</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="user-actions">
+                    <button class="btn-icon edit" title="Editar" data-id="{{ musico.id }}"
+                        data-nombre="{{ musico.nombre }}" data-apellidos="{{ musico.apellidos }}"
+                        data-mail="{{ musico.mail }}" data-instrumento="{{ musico.instrumento }}"
+                        data-rol="{{ musico.rol }}" data-foto="{{ musico.foto if musico.foto else '' }}">
+                        <svg>
+                            <use href="#icon-editar"></use>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="user-modal-overlay profile-modal-instance" id="profile-modal-{{ musico.id }}">
+                <div class="user-modal-content">
+                    <button class="btn-close-modal close-profile-btn" data-target="profile-modal-{{ musico.id }}">
+                        <svg>
+                            <use href="#icon-cerrar"></use>
+                        </svg>
+                    </button>
+
+                    <div class="modal-header-profile">
+                        <div class="user-avatar modal-avatar role-bg-{{ musico.rol }}">
+                            {% if musico.foto %}
+                                <img src="{{ url_for('static', filename='uploads/' + musico.foto) }}?v={{ range(1, 1000) | random }}" class="avatar-img" alt="Perfil">
+                            {% else %}
+                                {{ musico.nombre[0]|upper }}{{ musico.apellidos[0]|upper if musico.apellidos else '' }}
+                            {% endif %}
+                        </div>
+
+                        <h2 class="modal-name">{{ musico.nombre }} {{ musico.apellidos }}</h2>
+                        
+                        <div class="modal-role-container" style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                            <span class="modal-role" style="margin-bottom: 0;">{{ musico.instrumento }}</span>
+                            
+                            {% if musico.rol == 'admin' %}
+                                <span class="badge-admin">Administrador</span>
+                            {% elif musico.rol == 'director' %}
+                                <span class="badge-admin" style="color: var(--color-principal); background: rgba(0,150,136,0.1);">Director Musical</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="modal-scroll-body">
+
+                        <div class="profile-section-card">
+                            <h3>Datos Personales</h3>
+                            <div class="data-row">
+                                <span>Rol en el sistema:</span> 
+                                <strong style="text-transform: capitalize;">{{ musico.rol }}</strong>
+                            </div>
+                            
+                            <div class="data-row"><span>Email:</span> <strong>{{ musico.mail }}</strong></div>
+
+                            <div class="data-row">
+                                <span>Fecha de alta:</span>
+                                <strong>
+                                    {{ musico.fecha_alta.strftime('%d/%m/%Y') if musico.fecha_alta else 'Desconocida' }}
+                                </strong>
+                            </div>
+                        </div>
+
+                        {% if musico.dias_inactividad == 'Más de 30' or musico.dias_inactividad > 15 %}
+                        <div class="profile-section-card inactivity-card warning">
+                            <div class="inactivity-icon">
+                                <svg>
+                                    <use href="#icon-reloj"></use>
+                                </svg>
+                            </div>
+                            <div class="inactivity-text">
+                                <strong>Alerta de inactividad:</strong>
+                                <span>{{ musico.dias_inactividad }} días sin asistir a un evento</span>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="profile-section-card inactivity-card success">
+                            <div class="inactivity-icon">
+                                <svg>
+                                    <use href="#icon-check-circulo"></use>
+                                </svg>
+                            </div>
+                            <div class="inactivity-text">
+                                <strong class="success-text">Asistencia Activa</strong>
+                                <span>Última asistencia hace {{ musico.dias_inactividad }} días</span>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="profile-section-card">
+                            <h3>Historial (Últimos 30 días)</h3>
+                            <div class="attendance-grid">
+
+                                {% if musico.historial_reciente %}
+                                {% for asis in musico.historial_reciente %}
+                                <div class="att-box {{ asis.clase }}" title="{{ asis.titulo }} - {{ asis.fecha_str }}">
+                                </div>
+                                {% endfor %}
+                                {% else %}
+                                <p class="empty-history-msg">
+                                    No hay eventos registrados en este periodo.
+                                </p>
+                                {% endif %}
+
+                            </div>
+                            <div class="attendance-legend">
+                                <span>
+                                    <div class="att-box attended mini"></div> Asiste
+                                </span>
+                                <span>
+                                    <div class="att-box missed mini"></div> Falta / Pdt.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 10px;">
+    
+                            <button type="button" class="btn-primary btn-iniciar-reset" 
+                                data-musico-id="{{ musico.id }}" 
+                                data-musico-nombre="{{ musico.nombre }} {{ musico.apellidos }}" 
+                                style="width: 100%; background-color: var(--azul-noche);">
+                                <svg style="width: 18px; height: 18px; margin-right: 8px;">
+                                    <use href="#icon-editar"></use> 
+                                </svg>
+                                Restablecer contraseña (Atempo2026)
+                            </button>
+                        </div>
+
+                        <button type="button" class="btn-danger-block btn-iniciar-baja" data-musico-id="{{ musico.id }}"
+                            data-musico-nombre="{{ musico.nombre }} {{ musico.apellidos }}">
+                            <svg>
+                                <use href="#icon-usuario-eliminar"></use>
+                            </svg>
+                            Dar de baja al músico
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+            {% else %}
+            <div class="empty-musicians-state">
+                <svg>
+                    <use href="#icon-grupo"></use>
+                </svg>
+                <p>No hay músicos registrados en esta banda todavía.</p>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</main>
+
+<div class="confirm-modal-overlay" id="confirm-delete-modal">
+    <div class="confirm-modal-content">
+        <div class="confirm-icon-warning">
+            <svg>
+                <use href="#icon-danger"></use>
+            </svg>
+        </div>
+        <h3>¿Dar de baja?</h3>
+        <p>Estás a punto de eliminar a <strong id="confirm-delete-name">este músico</strong> de la plantilla. Esta
+            acción no se puede deshacer.</p>
+        <div class="confirm-actions">
+            <button class="btn-cancel" id="btn-cancel-delete">Cancelar</button>
+            <button class="btn-confirm-delete" id="btn-confirm-delete">Sí, dar de baja</button>
+        </div>
+    </div>
+</div>
+
+<div class="confirm-modal-overlay" id="confirm-reset-modal">
+    <div class="confirm-modal-content">
+        <div class="confirm-icon-warning" style="color: var(--naranja-brillante); background: rgba(230, 126, 34, 0.1);">
+            <svg><use href="#icon-alerta-circulo"></use></svg>
+        </div>
+        
+        <h3>¿Restablecer clave?</h3>
+        <p>Estás a punto de cambiar la contraseña de <strong id="confirm-reset-name">este músico</strong> a <strong>Atempo2026</strong>. Tendrá que usarla la próxima vez que inicie sesión.</p>
+        
+        <div class="confirm-actions">
+            <button class="btn-cancel" id="btn-cancel-reset">Cancelar</button>
+            <button class="btn-primary" id="btn-confirm-reset" style="flex: 1; border: none; border-radius: 10px; font-weight: 600;">Sí, restablecer</button>
+        </div>
+    </div>
+</div>
+
+<div class="user-modal-overlay" id="add-user-modal">
+    <div class="user-modal-content">
+        <button class="btn-close-modal" id="close-add-modal-btn">
+            <svg>
+                <use href="#icon-cerrar"></use>
+            </svg>
+        </button>
+
+        <div class="modal-header-profile">
+            <div class="user-avatar modal-avatar modal-avatar-add">
+                <svg>
+                    <use href="#icon-usuario-anadir"></use>
+                </svg>
+            </div>
+            <h2 class="modal-name">Nuevo Músico</h2>
+            <span class="modal-role">Alta en la plantilla</span>
+        </div>
+
+        <div class="modal-scroll-body">
+            <form action="/api/add_musician" method="POST" id="form-add-user" class="profile-section-card">
+
+                <div class="form-row-split">
+                    <div class="form-group">
+                        <label for="new_name">Nombre *</label>
+                        <input type="text" id="new_name" name="nombre" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new_apellidos">Apellidos *</label>
+                        <input type="text" id="new_apellidos" name="apellidos" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="new_email">Correo Electrónico (Para Iniciar Sesión) *</label>
+                    <input type="email" id="new_email" name="mail" class="form-control" placeholder="correo@ejemplo.com"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="new_instrument">Instrumento / Cuerda *</label>
+                    <select id="new_instrument" name="instrumento" class="form-control" required>
+                        <option value="" disabled selected>Selecciona un instrumento...</option>
+                        <option value="Flauta">Flauta / Flautín</option>
+                        <option value="Oboe">Oboe</option>
+                        <option value="Clarinete">Clarinete</option>
+                        <option value="Saxofón">Saxofón</option>
+                        <option value="Trompeta">Trompeta / Fliscorno</option>
+                        <option value="Trompa">Trompa</option>
+                        <option value="Trombón">Trombón</option>
+                        <option value="Bombardino">Bombardino</option>
+                        <option value="Tuba">Tuba</option>
+                        <option value="Tuba">Fagot</option>
+                        <option value="Tuba">Viola</option>
+                        <option value="Tuba">Violonchelo</option>
+                        <option value="Tuba">Contrabajo</option>
+                        <option value="Percusión">Percusión</option>
+                        <option value="Director">Dirección</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="new_role">Permisos de Acceso *</label>
+                    <select id="new_role" name="rol" class="form-control" required>
+                        <option value="musico" selected>Músico Estandar</option>
+                        <option value="director">Director Musical</option>
+                        <option value="admin">Administrador (Junta Directiva)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="new_genero">Género</label>
+                    <select id="new_genero" name="genero" class="form-control">
+                        <option value="0" selected>No especificar</option>
+                        <option value="M">Masculino</option>
+                        <option value="F">Femenino</option>
+                    </select>
+                </div>
+
+                <p class="password-warning-text">
+                    * Al nuevo músico se le asignará la contraseña temporal <strong>Atempo2026</strong>.
+                    Deberá cambiarla al iniciar sesión por primera vez.
+                </p>
+
+                <button type="submit" class="btn-primary btn-save-musician">
+                    <svg>
+                        <use href="#icon-guardar"></use>
+                    </svg>
+                    Guardar Músico
+                </button>
+            </form>
+        </div>
+    </div>
+</div> 
+<div class="user-modal-overlay" id="edit-user-modal">
+    <div class="user-modal-content">
+        <button class="btn-close-modal" id="close-edit-modal-btn">
+            <svg><use href="#icon-cerrar"></use></svg>
+        </button>
+
+        <div class="modal-header-profile"> 
+            <div class="avatar-upload-wrapper">
+                <div class="user-avatar modal-avatar" id="edit-avatar-preview">
+                    </div>
+                <button type="button" class="avatar-edit-btn" id="btn-foto-options">
+                    <svg><use href="#icon-camara"></use></svg>
+                </button>
+            </div>
+            <h2 class="modal-name" id="edit-modal-title-name">Editar Músico</h2>
+        </div>
+        
+        <div class="modal-scroll-body">
+            <form method="POST" id="form-edit-user" class="profile-section-card" enctype="multipart/form-data">
+                
+                <input type="file" name="foto_perfil" id="edit_foto_perfil" accept="image/*" style="display: none;">
+                <input type="hidden" name="borrar_foto" id="input_borrar_foto" value="0">
+
+                <div class="form-row-split">
+                        <div class="form-group">
+                            <label>Nombre *</label>
+                            <input type="text" id="edit_nombre" name="nombre" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Apellidos *</label>
+                            <input type="text" id="edit_apellidos" name="apellidos" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Correo Electrónico *</label>
+                        <input type="email" id="edit_mail" name="mail" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Instrumento / Cuerda *</label>
+                        <select id="edit_instrument" name="instrumento" class="form-control" required>
+                            <option value="" disabled selected>Selecciona un instrumento...</option>
+                            <option value="Flauta">Flauta / Flautín</option>
+                            <option value="Oboe">Oboe</option>
+                            <option value="Clarinete">Clarinete</option>
+                            <option value="Saxofón">Saxofón</option>
+                            <option value="Trompeta">Trompeta / Fliscorno</option>
+                            <option value="Trompa">Trompa</option>
+                            <option value="Trombón">Trombón</option>
+                            <option value="Bombardino">Bombardino</option>
+                            <option value="Tuba">Tuba</option>
+                            <option value="Tuba">Fagot</option>
+                            <option value="Tuba">Viola</option>
+                            <option value="Tuba">Violonchelo</option>
+                            <option value="Tuba">Contrabajo</option>
+                            <option value="Percusión">Percusión</option>
+                            <option value="Director">Dirección</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Permisos de Acceso *</label>
+                        <select id="edit_rol" name="rol" class="form-control" required>
+                            <option value="musico">Músico Estandar</option>
+                            <option value="director">Director Musical</option>
+                            <option value="admin">Administrador (Junta / Director)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-save-musician">
+                        <svg><use href="#icon-guardar"></use></svg>
+                        Guardar Cambios
+                    </button>
+                </form>
+            </div>
+        
+    </div>
+</div>
+
+<div class="confirm-modal-overlay" id="foto-options-modal">
+    <div class="confirm-modal-content">
+        <h3>Opciones de foto</h3>
+        <div class="foto-options-container">
+            <button type="button" class="btn-primary" id="btn-cambiar-foto">
+                <svg><use href="#icon-camara"></use></svg> Subir nueva foto
+            </button>
+            <button type="button" class="btn-danger-block" id="btn-intentar-borrar-foto">
+                <svg><use href="#icon-usuario-eliminar"></use></svg> Eliminar foto actual
+            </button>
+            <button type="button" class="btn-cancel" id="btn-cancelar-opciones-foto">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<div class="confirm-modal-overlay" id="confirm-delete-foto-modal">
+    <div class="confirm-modal-content">
+        <div class="confirm-icon-warning">
+            <svg><use href="#icon-danger"></use></svg>
+        </div>
+        <h3>¿Eliminar imagen?</h3>
+        <p>El usuario volverá a tener sus iniciales de colores. Tendrás que pulsar en <strong>Guardar Cambios</strong> en el formulario para que sea definitivo.</p>
+        <div class="confirm-actions">
+            <button type="button" class="btn-cancel" id="btn-cancel-delete-foto">Cancelar</button>
+            <button type="button" class="btn-confirm-delete" id="btn-confirm-delete-foto">Sí, eliminar</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        /* ========================================== */
+        /* -------- HISTORIAL INICIAL --------------- */
+        /* ========================================== */
+
+        history.pushState({ base: 'gestion_usuarios' }, "", window.location.href);
+
+        /* ========================================== */
+        /* -------- VARIABLES GLOBALES -------------- */
+        /* ========================================== */
+
+        const confirmModal = document.getElementById('confirm-delete-modal');
+        const confirmName = document.getElementById('confirm-delete-name');
+
+        let usuarioABorrarId = null;
+
+        /* ========================================== */
+        /* -------- BUSCADOR DE USUARIOS ------------ */
+        /* ========================================== */
+
+        const buscadorUsuarios = document.getElementById('buscador-usuarios');
+        const tarjetasUsuario = document.querySelectorAll('.user-card');
+
+        function normalizarTexto(texto) {
+            return texto
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
+        if (buscadorUsuarios) {
+            buscadorUsuarios.addEventListener('input', () => {
+                const termino = normalizarTexto(buscadorUsuarios.value);
+
+                tarjetasUsuario.forEach(card => {
+                    const nombre = card.querySelector('.user-name')?.textContent || '';
+                    const instrumento = card.querySelector('.user-role')?.textContent || '';
+                    const textoTarjeta = normalizarTexto(`${nombre} ${instrumento}`);
+
+                    if (textoTarjeta.includes(termino)) {
+                        card.style.display = '';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        /* ========================================== */
+        /* -------- MODAL DE PERFIL ----------------- */
+        /* ========================================== */
+
+        document.querySelectorAll('.user-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (!e.target.closest('.btn-icon')) {
+                    const id = card.getAttribute('data-id');
+                    const modalCorrespondiente = document.getElementById(`profile-modal-${id}`);
+
+                    if (modalCorrespondiente) {
+                        history.pushState({ modal: 'perfil' }, "", "#perfil");
+                        modalCorrespondiente.classList.add('active');
+                    }
+                }
+            });
+        });
+
+        const cerrarPerfil = (modal) => {
+            if (window.location.hash === '#perfil' || window.location.hash === '#borrar') {
+                history.back();
+            } else {
+                modal.classList.remove('active');
+            }
+        };
+
+        document.querySelectorAll('.close-profile-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                cerrarPerfil(document.getElementById(targetId));
+            });
+        });
+
+        document.querySelectorAll('.profile-modal-instance').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) cerrarPerfil(modal);
+            });
+        });
+
+        /* ========================================== */
+        /* -------- BAJA DE USUARIO ----------------- */
+        /* ========================================== */
+
+        document.querySelectorAll('.btn-iniciar-baja').forEach(btn => {
+            btn.addEventListener('click', () => {
+                usuarioABorrarId = btn.getAttribute('data-musico-id');
+
+                const nombre = btn.getAttribute('data-musico-nombre');
+                confirmName.textContent = nombre;
+
+                history.pushState({ modal: 'borrar' }, "", "#borrar");
+                confirmModal.classList.add('active');
+            });
+        });
+
+        const cerrarConfirmacion = () => {
+            if (window.location.hash === '#borrar') {
+                history.back();
+            } else {
+                confirmModal.classList.remove('active');
+                usuarioABorrarId = null;
+            }
+        };
+
+        document.getElementById('btn-cancel-delete').addEventListener('click', cerrarConfirmacion);
+
+        confirmModal.addEventListener('click', (e) => {
+            if (e.target === confirmModal) cerrarConfirmacion();
+        });
+
+        document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+            if (usuarioABorrarId) {
+                const form = document.createElement('form');
+
+                form.method = 'POST';
+                form.action = `/api/delete_musician/${usuarioABorrarId}`;
+
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+
+        /* ========================================== */
+        /* -------- RESTABLECER CONTRASEÑA ---------- */
+        /* ========================================== */
+
+        const confirmResetModal = document.getElementById('confirm-reset-modal');
+        const confirmResetName = document.getElementById('confirm-reset-name');
+
+        let usuarioAResetearId = null;
+
+        document.querySelectorAll('.btn-iniciar-reset').forEach(btn => {
+            btn.addEventListener('click', () => {
+                usuarioAResetearId = btn.getAttribute('data-musico-id');
+
+                const nombre = btn.getAttribute('data-musico-nombre');
+
+                if(confirmResetName) confirmResetName.textContent = nombre;
+
+                history.pushState({ modal: 'reset' }, "", "#reset");
+                confirmResetModal.classList.add('active');
+            });
+        });
+
+        const cerrarConfirmacionReset = () => {
+            if (window.location.hash === '#reset') {
+                history.back();
+            } else {
+                confirmResetModal.classList.remove('active');
+                usuarioAResetearId = null;
+            }
+        };
+
+        document.getElementById('btn-cancel-reset').addEventListener('click', cerrarConfirmacionReset);
+
+        confirmResetModal.addEventListener('click', (e) => {
+            if (e.target === confirmResetModal) cerrarConfirmacionReset();
+        });
+
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+            if (usuarioAResetearId) {
+                const form = document.createElement('form');
+
+                form.method = 'POST';
+                form.action = `/api/reset_password/${usuarioAResetearId}`;
+
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+
+        /* ========================================== */
+        /* -------- AÑADIR MÚSICO ------------------- */
+        /* ========================================== */
+
+        const addModal = document.getElementById('add-user-modal');
+        const btnOpenAdd = document.getElementById('btn-add-user');
+        const btnCloseAdd = document.getElementById('close-add-modal-btn');
+
+        const cerrarAñadir = () => {
+            if (window.location.hash === '#nuevo') {
+                history.back();
+            } else {
+                addModal.classList.remove('active');
+            }
+        };
+
+        if (btnOpenAdd) {
+            btnOpenAdd.addEventListener('click', () => {
+                history.pushState({ modal: 'añadir' }, "", "#nuevo");
+                addModal.classList.add('active');
+            });
+        }
+
+        if (btnCloseAdd) btnCloseAdd.addEventListener('click', cerrarAñadir);
+
+        addModal.addEventListener('click', (e) => {
+            if (e.target === addModal) cerrarAñadir();
+        });
+
+        /* ========================================== */
+        /* -------- EDITAR MÚSICO ------------------- */
+        /* ========================================== */
+
+        const editModal = document.getElementById('edit-user-modal');
+        const formEdit = document.getElementById('form-edit-user');
+        const btnCloseEdit = document.getElementById('close-edit-modal-btn');
+
+        const cerrarEditar = () => {
+            if (window.location.hash === '#editar') {
+                history.back();
+            } else {
+                editModal.classList.remove('active');
+            }
+        };
+
+        if (btnCloseEdit) btnCloseEdit.addEventListener('click', cerrarEditar);
+
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) cerrarEditar();
+        });
+
+        if (editModal && formEdit) {
+            document.querySelectorAll('.btn-icon.edit').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+
+                    const id = btn.getAttribute('data-id');
+                    const nombre = btn.getAttribute('data-nombre');
+                    const apellidos = btn.getAttribute('data-apellidos');
+                    const foto = btn.getAttribute('data-foto');
+                    const rol = btn.getAttribute('data-rol');
+                    const mail = btn.getAttribute('data-mail');
+                    const instrumento = btn.getAttribute('data-instrumento');
+
+                    const preview = document.getElementById('edit-avatar-preview');
+
+                    preview.className = `user-avatar modal-avatar role-bg-${rol}`;
+
+                    if (foto) {
+                        preview.innerHTML = `<img src="/static/uploads/${foto}" class="avatar-img">`;
+                    } else {
+                        const inicialNombre = nombre ? nombre[0].toUpperCase() : '';
+                        const inicialApellido = apellidos ? apellidos[0].toUpperCase() : '';
+
+                        preview.innerHTML = `${inicialNombre}${inicialApellido}`;
+                    }
+
+                    document.getElementById('edit_nombre').value = nombre;
+                    document.getElementById('edit_apellidos').value = apellidos;
+                    document.getElementById('edit_mail').value = mail;
+                    document.getElementById('edit_instrument').value = instrumento;
+                    document.getElementById('edit_rol').value = rol;
+
+                    formEdit.action = `/api/update_musician/${id}`;
+
+                    history.pushState({ modal: 'editar' }, "", "#editar");
+                    editModal.classList.add('active');
+                });
+            });
+        }
+
+        /* ========================================== */
+        /* -------- OPCIONES DE FOTO ---------------- */
+        /* ========================================== */
+
+        document.addEventListener('click', function(e) {
+            const btnCamara = e.target.closest('#btn-foto-options');
+
+            if (btnCamara) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const menuOpciones = document.getElementById('foto-options-modal');
+
+                if (menuOpciones) {
+                    menuOpciones.classList.add('active');
+                } else {
+                    console.error("No encuentro el modal de opciones en el HTML");
+                }
+
+                return;
+            }
+
+            if (e.target.closest('#btn-cancelar-opciones-foto')) {
+                document.getElementById('foto-options-modal').classList.remove('active');
+                return;
+            }
+
+            if (e.target.closest('#btn-cambiar-foto')) {
+                document.getElementById('foto-options-modal').classList.remove('active');
+                document.getElementById('edit_foto_perfil').click();
+                return;
+            }
+
+            if (e.target.closest('#btn-intentar-borrar-foto')) {
+                document.getElementById('foto-options-modal').classList.remove('active');
+                document.getElementById('confirm-delete-foto-modal').classList.add('active');
+                return;
+            }
+
+            if (e.target.closest('#btn-cancel-delete-foto')) {
+                document.getElementById('confirm-delete-foto-modal').classList.remove('active');
+                return;
+            }
+
+            if (e.target.closest('#btn-confirm-delete-foto')) {
+                document.getElementById('confirm-delete-foto-modal').classList.remove('active');
+
+                const inputBorrar = document.getElementById('input_borrar_foto');
+
+                if(inputBorrar) inputBorrar.value = "1";
+
+                const inputFoto = document.getElementById('edit_foto_perfil');
+
+                if(inputFoto) inputFoto.value = "";
+
+                const nombre = document.getElementById('edit_nombre').value || '';
+                const apellidos = document.getElementById('edit_apellidos').value || '';
+
+                document.getElementById('edit-avatar-preview').innerHTML =
+                    `${nombre.charAt(0).toUpperCase()}${apellidos.charAt(0).toUpperCase()}`;
+
+                return;
+            }
+        });
+
+        /* ========================================== */
+        /* -------- PREVISUALIZACIÓN DE FOTO -------- */
+        /* ========================================== */
+
+        const inputFotoPerfil = document.getElementById('edit_foto_perfil');
+
+        if (inputFotoPerfil) {
+            inputFotoPerfil.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+
+                if (file) {
+                    const inputBorrar = document.getElementById('input_borrar_foto');
+
+                    if(inputBorrar) inputBorrar.value = "0";
+
+                    const reader = new FileReader();
+
+                    reader.onload = function(event) {
+                        document.getElementById('edit-avatar-preview').innerHTML =
+                            `<img src="${event.target.result}" class="avatar-img">`;
+                    };
+
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        /* ========================================== */
+        /* -------- NAVEGACIÓN NATIVA --------------- */
+        /* ========================================== */
+
+        window.addEventListener('popstate', (e) => {
+            let algoEstabaAbierto = false;
+
+            const perfilesAbiertos = document.querySelectorAll('.profile-modal-instance.active');
+
+            if (confirmModal && confirmModal.classList.contains('active')) {
+                confirmModal.classList.remove('active');
+                usuarioABorrarId = null;
+                algoEstabaAbierto = true;
+            }
+            else if (confirmResetModal && confirmResetModal.classList.contains('active')) {
+                confirmResetModal.classList.remove('active');
+                usuarioAResetearId = null;
+                algoEstabaAbierto = true;
+            }
+            else if (editModal && editModal.classList.contains('active')) {
+                editModal.classList.remove('active');
+                algoEstabaAbierto = true;
+            }
+            else if (addModal && addModal.classList.contains('active')) {
+                addModal.classList.remove('active');
+                algoEstabaAbierto = true;
+            }
+            else if (perfilesAbiertos.length > 0) {
+                perfilesAbiertos.forEach(m => m.classList.remove('active'));
+                algoEstabaAbierto = true;
+            }
+
+            if (!algoEstabaAbierto) {
+                window.location.replace("{{ url_for('dashboard') }}");
+            }
+        });
+
+    });
+</script>
+{% endblock %}

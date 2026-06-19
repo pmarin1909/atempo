@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Atempo - Mi Perfil{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/perfil.css') }}">
+{% endblock %}
+
+{% block cabecera %}
+    <header class="top-banner-reducido">
+        <h1 class="page-title">Mi Perfil</h1>
+        <div class="spacer-banner"></div>
+    </header>
+{% endblock %}
+
+{% block contenido %}
+
+<main class="main-body-reducido">
+    
+    <div class="section-content-centered">
+
+        {% if session.get('debe_cambiar_password') %}
+        <div class="security-alert-banner animate-fade-in" id="security-locked-banner">
+            <div class="security-icon">
+                <svg><use href="#icon-candado"></use></svg>
+            </div>
+            <div class="security-text">
+                <h3>Acción de Seguridad Requerida</h3>
+                <p>Estás usando la contraseña temporal. Por favor, <strong>crea una nueva contraseña personal</strong> en el formulario de abajo para poder acceder al resto de la aplicación.</p>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+
+                /* ========================================== */
+                /* -------- BLOQUEO POR CLAVE TEMPORAL ------ */
+                /* ========================================== */
+
+                const banner = document.getElementById('security-locked-banner');
+                const navLinks = document.querySelectorAll('.nav-item, .sidebar-item, .logo-container a, .section-link');
+
+                navLinks.forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        if (link.href && link.href.includes('/logout')) return;
+
+                        e.preventDefault();
+                        e.stopPropagation();
+                        e.stopImmediatePropagation();
+
+                        const loader = document.querySelector('.loader, #loader, #loading-overlay, .loading-screen');
+
+                        if (loader) {
+                            loader.classList.remove('active');
+                            loader.style.display = 'none';
+                        }
+
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                        banner.classList.remove('shake-animation');
+                        void banner.offsetWidth;
+                        banner.classList.add('shake-animation');
+                    }, true);
+                });
+            });
+        </script>
+        {% endif %}
+        
+        <div class="perfil-page-wrapper animate-fade-in">
+            
+            <div class="modal-header-profile">
+                <div class="avatar-upload-wrapper">
+                    <div class="user-avatar modal-avatar role-bg-{{ usuario.rol }}" id="avatar-preview">
+                        {% if usuario.foto %}
+                            <img src="{{ url_for('static', filename='uploads/' + usuario.foto) }}?v={{ range(1, 1000) | random }}" class="avatar-img" alt="Perfil">
+                        {% else %}
+                            {{ usuario.nombre[0] | upper }}{{ usuario.apellidos[0] | upper }}
+                        {% endif %}
+                    </div>
+
+                    <label for="input-foto-perfil" class="avatar-edit-btn">
+                        <svg><use href="#icon-camara"></use></svg>
+                    </label>
+                </div>
+
+                <h2 class="modal-name">{{ usuario.nombre }} {{ usuario.apellidos }}</h2>
+                <span class="modal-role">{{ usuario.rol | capitalize }}</span>
+            </div>
+
+            <form method="POST" action="{{ url_for('perfil') }}" class="perfil-body" enctype="multipart/form-data">
+                
+                <input type="file" name="foto_perfil" id="input-foto-perfil" accept="image/png, image/jpeg, image/webp" style="display: none;">
+
+                <div class="profile-section-card">
+                    <div class="form-group">
+                        <label>Banda (Solo lectura)</label>
+                        <input type="text" class="form-control" value="{{ usuario.banda.nombre }}" disabled>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="instrumento">Instrumento</label>
+                        <input type="text" id="instrumento" name="instrumento" class="form-control" value="{{ usuario.instrumento }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mail">Correo Electrónico</label>
+                        <input type="email" id="mail" name="mail" class="form-control" value="{{ usuario.mail }}">
+                    </div>
+
+                    <div class="form-group" style="position: relative;">
+                        <label for="nueva_clave_secreta">Nueva Contraseña</label>
+                        
+                        <input type="password" name="password_fake" style="display:none;" aria-hidden="true">
+                        
+                        <input type="password" id="nueva_clave_secreta" name="nueva_clave_secreta" 
+                            class="form-control" placeholder="Dejar en blanco para mantener" 
+                            style="padding-right: 45px;" autocomplete="new-password">
+                        
+                        <img src="{{ url_for('static', filename='img/closed-eye.svg') }}" id="togglePassword" 
+                            alt="Mostrar contraseña" 
+                            style="position: absolute; right: 15px; bottom: 12px; width: 22px; cursor: pointer; opacity: 0.6; transition: opacity 0.2s;">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-save-profile">
+                    <svg><use href="#icon-guardar"></use></svg>
+                    Guardar Cambios
+                </button>
+            </form>
+            
+            <div class="logout-section">
+                <a href="{{ url_for('logout') }}" class="btn-danger-block">
+                    <svg><use href="#icon-cerrar-sesion"></use></svg>
+                    Cerrar Sesión
+                </a>
+            </div>
+
+        </div>
+        
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        /* ========================================== */
+        /* -------- PREVISUALIZACIÓN DE FOTO -------- */
+        /* ========================================== */
+
+        const inputFoto = document.getElementById('input-foto-perfil');
+        const previewContenedor = document.getElementById('avatar-preview');
+
+        if(inputFoto) {
+            inputFoto.addEventListener('change', function(event) {
+                const file = event.target.files[0];
+
+                if (file) {
+                    const reader = new FileReader();
+
+                    reader.onload = function(e) {
+                        previewContenedor.innerHTML =
+                            `<img src="${e.target.result}" class="avatar-img" alt="Previsualización">`;
+                    };
+
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        /* ========================================== */
+        /* -------- MOSTRAR/OCULTAR CONTRASEÑA ------ */
+        /* ========================================== */
+
+        const togglePassword = document.querySelector('#togglePassword');
+        const passwordField = document.querySelector('#nueva_clave_secreta');
+
+        if (togglePassword && passwordField) {
+            const imgOculta = "{{ url_for('static', filename='img/closed-eye.svg') }}";
+            const imgVisible = "{{ url_for('static', filename='img/open-eye.svg') }}";
+
+            togglePassword.addEventListener('click', function () {
+                const isPassword = passwordField.getAttribute('type') === 'password';
+
+                passwordField.setAttribute('type', isPassword ? 'text' : 'password');
+
+                this.src = isPassword ? imgVisible : imgOculta;
+                this.style.opacity = isPassword ? "1" : "0.6";
+            });
+        }
+
+        /* ========================================== */
+        /* -------- NAVEGACIÓN NATIVA --------------- */
+        /* ========================================== */
+
+        history.pushState({ base: 'perfil' }, "", window.location.href);
+
+        window.addEventListener('popstate', (e) => {
+            window.location.replace("{{ url_for('dashboard') }}");
+        });
+    });
+</script>
+{% endblock %}

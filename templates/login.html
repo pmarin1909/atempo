@@ -1,0 +1,99 @@
+{% extends "base_publico.html" %}
+
+{% block title %}Atempo - Login{% endblock %}
+
+{% block theme_color %}#f4f6f9{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block body_class %}login-body{% endblock %}
+
+{% block contenido %}
+    <div class="login-container">
+        <div class="brand-header">
+            <div class="logo-circle-small">
+                <svg class="logo-img-small" aria-label="Atempo Logo">
+                    <use href="#logo-turquesa"></use>
+                </svg>
+            </div>
+            
+            <svg class="brand-name-small" aria-label="Atempo">
+                <use href="#atempo-turquesa"></use>
+            </svg>
+        </div>
+
+        <form action="/login" method="POST" class="login-form">
+            <div class="error-wrapper">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    {% if category == 'error' %}
+                        <div class="error-message">
+                            <svg><use href="#icon-alerta-circulo"></use></svg>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endif %}
+                    {% endfor %}
+                {% endif %}
+                {% endwith %}
+            </div>
+            <div class="input-group">
+                <input type="email" name="email" id="email" placeholder="Correo Electrónico" required>
+                <img src="{{ url_for('static', filename='img/user2.svg') }}" id="togglerUser" class="toggle-icon-img" alt="Nombre de usuario">
+            </div>
+
+            <div class="input-group password-wrapper">
+                <input type="password" name="password" id="password" placeholder="Contraseña" required>
+                <img src="{{ url_for('static', filename='img/closed-eye.svg') }}" id="togglePassword" class="toggle-icon-img" alt="Mostrar contraseña">
+            </div>
+            <button type="submit" class="btn-submit">ENTRAR</button> 
+        </form>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        /* ========================================== */
+        /* -------- MOSTRAR/OCULTAR CONTRASEÑA ------ */
+        /* ========================================== */
+
+        const togglePassword = document.querySelector('#togglePassword');
+        const passwordField = document.querySelector('#password');
+        const imgOculta = "{{ url_for('static', filename='img/closed-eye.svg') }}";
+        const imgVisible = "{{ url_for('static', filename='img/open-eye.svg') }}";
+
+        togglePassword.addEventListener('click', function () {
+            const isPassword = passwordField.getAttribute('type') === 'password';
+
+            passwordField.setAttribute('type', isPassword ? 'text' : 'password');
+            this.src = isPassword ? imgVisible : imgOculta;
+        });
+
+        /* ========================================== */
+        /* -------- LOADER AL INICIAR SESIÓN -------- */
+        /* ========================================== */
+
+        const appLoader = document.getElementById('app-loader');
+        const loginForm = document.querySelector('.login-form');
+
+        if (loginForm) {
+            loginForm.addEventListener('submit', function() {
+                appLoader.classList.add('active');
+            });
+        }
+
+        /* ========================================== */
+        /* -------- BLOQUEO TRAS CERRAR SESIÓN ------ */
+        /* ========================================== */
+
+        (function() {
+            history.pushState(null, document.title, location.href);
+
+            window.addEventListener('popstate', function (event) {
+                history.pushState(null, document.title, location.href);
+            });
+        })();
+    </script>
+{% endblock %}

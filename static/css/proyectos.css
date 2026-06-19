@@ -1,0 +1,518 @@
+/* ========================================== */
+/* -------- GESTIÓN DE PROYECTOS ------------ */
+/* ========================================== */
+
+.segment-control-container {
+    display: flex;
+    background: #f0f4f8;
+    padding: 5px;
+    border-radius: 14px;
+    margin-top: 25px;
+    margin-bottom: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.segment-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.segment-btn.active {
+    background: white;
+    color: var(--azul-noche);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+.proyectos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.project-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 12px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+    border: 1px solid rgba(0,0,0,0.03);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+}
+
+.project-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+}
+
+.project-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.project-color-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    }
+    .project-color-avatar svg {
+        width: 22px;
+        height: 22px;
+    }
+    .project-details {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+    .project-name {
+        font-weight: 600;
+        color: var(--azul-noche);
+        font-size: 0.95rem;
+        margin: 0;
+    }
+    .project-date {
+        font-size: 0.8rem;
+        color: var(--gris-claro);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .project-actions {
+        display: flex;
+        gap: 6px;
+    }
+    .btn-icon {
+        background: transparent;
+        border: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: var(--gris-brillante);
+    }
+    .btn-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+    .btn-icon.edit:hover {
+        background: rgba(0, 150, 136, 0.1);
+        color: var(--color-principal);
+    }
+    .history-card {
+        opacity: 0.8;
+        background: #f8fafc;
+    }
+    .status-badge {
+        background: rgba(100, 116, 139, 0.1);
+        color: #64748b;
+        padding: 3px 8px;
+        border-radius: 10px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--gris-claro);
+    }
+    .empty-state svg {
+        width: 48px;
+        height: 48px;
+        opacity: 0.5;
+        margin-bottom: 15px;
+    }
+
+/* ========================================== */
+/* -------- MODALES DE EDICIÓN Y BORRADO ---- */
+/* ========================================== */
+
+    .user-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(4px);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+    }
+    .user-modal-overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    .user-modal-content {
+        background: #ffffff;
+        width: 100%;
+        max-width: 500px;
+        max-height: 90vh;
+        border-radius: 24px 24px 0 0;
+        display: flex;
+        flex-direction: column;
+        transform: translateY(100%);
+        transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
+    }
+    .user-modal-overlay.active .user-modal-content {
+        transform: translateY(0);
+    }
+    .modal-header-profile {
+        padding: 35px 20px 0px;
+        text-align: center;
+        position: relative;
+    }
+    .btn-close-modal {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: #f0f4f8;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        color: var(--azul-noche);
+        transition: background 0.2s;
+        z-index: 10;
+    }
+    .btn-close-modal:hover {
+        background: #e2e8f0;
+    }
+    .btn-close-modal svg {
+        width: 18px;
+        height: 18px;
+        stroke-width: 2.5;
+    }
+    .modal-avatar {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 10px;
+        border-radius: 16px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .modal-avatar svg {
+        width: 30px;
+        height: 30px;
+    }
+    .modal-name {
+        font-size: 1.4rem;
+        color: var(--azul-noche);
+        margin: 0 0 4px 0;
+    }
+    .modal-role {
+        color: var(--gris-claro);
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+    .modal-scroll-body {
+        padding: 20px 20px 80px 20px;
+        overflow-y: auto;
+        flex: 1;
+    }
+    .profile-section-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 20px;
+        border-radius: 16px;
+        margin-bottom: 15px;
+    }
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 18px;
+        text-align: left;
+    }
+    .form-group label {
+        font-size: 0.85rem;
+        color: var(--gris-claro);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-family: inherit;
+        background: white;
+        color: var(--azul-noche);
+        transition: all 0.2s;
+        box-sizing: border-box;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: var(--color-principal);
+        box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.15);
+    }
+    .btn-save-project {
+        width: 100%;
+        justify-content: center;
+        padding: 16px !important;
+        margin-bottom: 15px;
+        border-radius: 14px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        background-color: var(--color-principal);
+        color: white;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .btn-save-project:hover {
+        background-color: var(--color-principal-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .btn-save-project svg {
+        width: 18px;
+        height: 18px;
+    }
+    .btn-danger-block {
+        width: 100%;
+        background: #ffffff;
+        color: #e74c3c;
+        border: 2px solid #e74c3c;
+        padding: 15px;
+        border-radius: 16px;
+        font-size: 1rem;
+        font-weight: 600;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-bottom: 15px;
+    }
+    .btn-danger-block svg {
+        width: 20px;
+        height: 20px;
+    }
+    .btn-danger-block:hover {
+        background: #e74c3c;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+    }
+    .confirm-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 2100;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+    .confirm-modal-overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    .confirm-modal-content {
+        background: white;
+        padding: 25px;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 350px;
+        text-align: center;
+        transform: scale(0.9);
+        transition: transform 0.2s ease;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    }
+    .confirm-modal-overlay.active .confirm-modal-content {
+        transform: scale(1);
+    }
+    .confirm-icon-warning {
+        color: #e74c3c;
+        background: #fff5f5;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 15px;
+    }
+    .confirm-icon-warning svg {
+        width: 28px;
+        height: 28px;
+    }
+    .confirm-modal-content h3 {
+        color: var(--azul-noche);
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+    }
+    .confirm-modal-content p {
+        color: var(--gris-claro);
+        font-size: 0.95rem;
+        margin-bottom: 25px;
+        line-height: 1.4;
+    }
+    .confirm-actions {
+        display: flex;
+        gap: 10px;
+    }
+    .btn-cancel {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        background: #f0f3f5;
+        color: var(--azul-noche);
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .btn-cancel:hover {
+        background: #e4e8eb;
+    }
+    .btn-confirm-delete {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        background: #e74c3c;
+        color: white;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .btn-confirm-delete:hover {
+        background: #c0392b;
+    }
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    @media (min-width: 768px) {
+        .user-modal-overlay {
+            align-items: center;
+        }
+        .user-modal-content {
+            border-radius: 20px;
+            max-height: 85vh;
+            transform: translateY(20px) scale(0.95);
+        }
+        .user-modal-overlay.active .user-modal-content {
+            transform: translateY(0) scale(1);
+        }
+    }
+
+/* ========================================== */
+/* -------- RUEDA DE COLOR (CALENDARIO) ----- */
+/* ========================================== */
+
+    .radial-picker-container {
+        position: relative;
+        width: 54px;
+        height: 54px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+    }
+    .color-wheel {
+        position: absolute;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+        cursor: crosshair;
+        opacity: 0;
+        transform: scale(0.5);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        pointer-events: none;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        top: 50%;
+        left: 50%;
+        margin-top: -60px;
+        margin-left: -60px;
+        z-index: 100;
+    }
+    .color-wheel.active {
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: auto;
+    }
+    .main-color-circle {
+        position: relative;
+        z-index: 10;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        border: 4px solid white;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.2s ease;
+    }
+    .main-color-circle:active {
+        transform: scale(0.9);
+    }
+    .inner-white-ring {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-radius: 50%;
+    }

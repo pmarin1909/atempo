@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}Atempo - Documentos{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/documentos.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/partituras.css') }}">
+{% endblock %}
+
+{% block cabecera %}
+    <header class="top-banner-reducido">
+        <h1 class="page-title">Documentos</h1>
+        <div class="spacer-banner"></div>
+    </header>
+{% endblock %}
+
+{% block contenido %}
+<main class="main-body-reducido">
+    <div class="section-content-centered">
+        <div class="docs-container">
+            <div class="search-bar">
+                <svg><use href="#icon-lupa"></use></svg>
+                <input type="text" id="searchInput" placeholder="Buscar documento...">
+            </div>
+
+            <div class="filter-tags" id="filterTags">
+                <button class="filter-btn active" data-tag="all">Todos</button>
+            </div>
+
+            <div class="docs-list" id="docsList"></div>
+        </div>
+    </div>
+
+    <div id="pdfModal" class="pdf-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Nombre del documento</h3>
+                <button id="closeModal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <iframe id="pdfFrame" src="" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script id="drive-data" type="application/json">
+    {{ drive | tojson | safe }}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        /* ========================================== */
+        /* -------- DATOS Y REFERENCIAS BASE -------- */
+        /* ========================================== */
+
+        const dataElement = document.getElementById('drive-data').textContent;
+        const driveData = JSON.parse(dataElement);
+        const rootId = driveData.root_id;
+
+        const docsList = document.getElementById('docsList');
+        const filterTags = document.getElementById('filterTags');
+        const searchInput = document.getElementById('searchInput');
+
+        const modal = document.getElementById('pdfModal');
+        const pdfFrame = document.getElementById('pdfFrame');
+        const modalTitle = document.getElementById('modalTitle');
+        const closeModal = document.getElementById('closeModal');
+
+        let currentFilterId = 'all';
+
+        /* ========================================== */
+        /* -------- HISTORIAL INICIAL --------------- */
+        /* ========================================== */
+
+        history.pushState({ base: 'documentos' }, "", window.location.href);
+
+        /* ========================================== */
+        /* -------- REINICIO DE FILTROS ------------- */
+        /* ========================================== */
+
+        function resetFiltro(botonActivo = null) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+
+            if (botonActivo) {
+                botonActivo.classList.add('active');
+            } else {
+                const btnTodos = filterTags.querySelector('[data-tag="all"]');
+
+                if (btnTodos) btnTodos.classList.add('active');
+            }
+
+            currentFilterId = 'all';
+            renderDocs();
+        }
+
+        /* ========================================== */
+        /* -------- GENERACIÓN DE CATEGORÍAS -------- */
+        /* ========================================== */
+
+        const categorias = driveData.carpetas.filter(c => c.padre === rootId);
+
+        categorias.forEach(cat => {
+            const btn = document.createElement('button');
+
+            btn.className = 'filter-btn';
+            btn.textContent = cat.nombre;
+
+            btn.onclick = () => {
+                if (currentFilterId === 'all') {
+                    history.pushState({ filtro: 'activo' }, "", "#filtro");
+                } else {
+                    history.replaceState({ filtro: 'activo' }, "", "#filtro");
+                }
+
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+
+                btn.classList.add('active');
+                currentFilterId = cat.id;
+
+                renderDocs();
+            };
+
+            filterTags.appendChild(btn);
+        });
+
+        /* ========================================== */
+        /* -------- FILTRO "TODOS" ------------------ */
+        /* ========================================== */
+
+        filterTags.querySelector('[data-tag="all"]').onclick = (e) => {
+            if (currentFilterId !== 'all') {
+                if (window.location.hash === '#filtro') {
+                    history.back();
+                } else {
+                    resetFiltro(e.target);
+                }
+            }
+        };
+
+        /* ========================================== */
+        /* -------- RENDERIZADO DE DOCUMENTOS ------- */
+        /* ========================================== */
+
+        function renderDocs() {
+            const query = searchInput.value.toLowerCase().trim();
+
+            docsList.innerHTML = '';
+
+            const archivosFiltrados = driveData.archivos.filter(a => {
+                const matchesSearch = a.nombre.toLowerCase().includes(query);
+                const matchesFilter = currentFilterId === 'all' || a.padre === currentFilterId;
+
+                return matchesSearch && matchesFilter;
+            });
+
+            archivosFiltrados.forEach(a => {
+                const cat = driveData.carpetas.find(c => c.id === a.padre);
+                const card = document.createElement('div');
+
+                card.className = 'doc-card';
+
+                card.innerHTML = `
+                    <div class="doc-icon pdf-bg"><span class="icon-text">PDF</span></div>
+                    <div class="doc-info">
+                        <h3>${a.nombre}</h3>
+                        <div class="doc-meta">
+                            <span class="doc-tag">${cat ? cat.nombre : 'General'}</span>
+                            <span class="doc-dot">•</span>
+                            <span>${a.tamano}</span>
+                        </div>
+                    </div>
+                    <a href="${a.link_descargar}" target="_blank" class="doc-download-btn" id="dl-${a.id}">
+                        <svg><use href="#icon-descargar"></use></svg>
+                    </a>
+                `;
+
+                card.onclick = () => {
+                    history.pushState({ modal: 'abierto' }, "", "#doc");
+
+                    modalTitle.textContent = a.nombre;
+                    pdfFrame.src = a.link_ver.replace('/view', '/preview');
+                    modal.style.display = 'flex';
+                };
+
+                const btnDescarga = card.querySelector(`#dl-${a.id}`);
+
+                btnDescarga.onclick = (e) => e.stopPropagation();
+
+                docsList.appendChild(card);
+            });
+        }
+
+        /* ========================================== */
+        /* -------- CIERRE DEL VISOR PDF ------------ */
+        /* ========================================== */
+
+        const cerrarModalDoc = () => {
+            if (window.location.hash === '#doc') {
+                history.back();
+            } else {
+                modal.style.display = 'none';
+                pdfFrame.src = '';
+            }
+        };
+
+        closeModal.onclick = cerrarModalDoc;
+
+        window.onclick = (event) => {
+            if (event.target == modal) {
+                cerrarModalDoc();
+            }
+        };
+
+        /* ========================================== */
+        /* -------- BÚSQUEDA EN TIEMPO REAL --------- */
+        /* ========================================== */
+
+        searchInput.oninput = renderDocs;
+
+        renderDocs();
+
+        /* ========================================== */
+        /* -------- NAVEGACIÓN NATIVA --------------- */
+        /* ========================================== */
+
+        window.addEventListener('popstate', (e) => {
+            let algoEstabaAbierto = false;
+
+            if (modal.style.display === 'flex') {
+                modal.style.display = 'none';
+                pdfFrame.src = '';
+                algoEstabaAbierto = true;
+            }
+            else if (currentFilterId !== 'all') {
+                resetFiltro();
+                algoEstabaAbierto = true;
+            }
+
+            if (!algoEstabaAbierto) {
+                window.location.replace("{{ url_for('dashboard') }}");
+            }
+        });
+    });
+</script>
+{% endblock %}

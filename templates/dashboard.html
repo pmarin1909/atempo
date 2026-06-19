@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block theme_color %}#55bebf{% endblock %}
+
+{% block title %}Atempo - Dashboard{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/anuncios.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<main class="main-body">
+
+   <section class="dashboard-section">
+        <div class="section-header">
+            <h2 class="section-title">Próximos eventos</h2>
+            <a href="{{ url_for('calendario') }}" class="section-link"> Más 
+                <svg><use href="#icon-flecha-derecha"></use></svg>
+            </a>
+        </div>
+
+        <div class="horizontal-scroll">
+            {% if proximos_eventos %}
+                {% for evento in proximos_eventos %}
+                <div class="event-card">
+                    <div class="event-date">
+                        <span class="day">{{ evento.dia }}</span>
+                        <span class="month">{{ evento.mes }}</span>
+                    </div>
+                    <div class="event-details">
+                        <h3>{{ evento.titulo }}</h3>
+                        <p>{{ evento.hora }} • {{ evento.lugar }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="event-card event-card-empty">
+                    <p>Sin eventos a la vista</p>
+                </div>
+            {% endif %}
+            <a href="{{ url_for('calendario') }}" class="view-all-card">
+                <div class="arrow-circle">
+                    <svg><use href="#icon-flecha-derecha-larga"></use></svg>
+                </div>
+                <span>Calendario</span>
+            </a>
+        </div>
+    </section>
+    
+    <section class="dashboard-section" section-padding>
+        <div class="section-header">
+            <h2 class="section-title">Asistencia</h2>
+            <a href="{{ url_for('asistencia') }}" class="section-link"> Más 
+                <svg><use href="#icon-flecha-derecha"></use></svg>
+            </a>
+        </div>
+
+        <div class="section-content-centered">
+            <div class="card attendance-card">
+                <div class="attendance-content">
+                    <div class="progress-circle" style="--porcentaje: {{ asistencia.porcentaje }};">
+                        <div class="progress-inner">
+                            <span class="percentage-text">{{ asistencia.porcentaje }}%</span>
+                        </div>
+                    </div>
+                    <div class="attendance-text">
+                        <p class="status-msg {{ asistencia.clase_color }}">
+                            {{ asistencia.mensaje | safe }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2 class="section-title">Anuncios recientes</h2>
+            <a href="{{ url_for('anuncios') }}" class="section-link">Más
+                <svg><use href="#icon-flecha-derecha"></use></svg>
+            </a>
+        </div>
+        
+        <div class="horizontal-scroll">
+            {% if anuncios %}
+                {% for anuncio in anuncios %}
+                <div class="announcement-card open-msg-btn" data-id="{{ anuncio.id }}">
+                    
+                    <div class="announcement-header" style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px;">
+                        
+                        <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                            <h3 class="msg-title {% if not anuncio.leido %}msg-unread{% endif %}" style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                {{ anuncio.asunto }}
+                            </h3>
+                            
+                            {% if anuncio.tipo == 'urgente' %}
+                                <span class="announcement-tag tag-urgente" style="font-size: 0.6rem; padding: 2px 6px;">Urgente</span>
+                            {% elif anuncio.tipo == 'aviso' %}
+                                <span class="announcement-tag tag-aviso" style="font-size: 0.6rem; padding: 2px 6px;">Aviso</span>
+                            {% endif %}
+                        </div>
+
+                        <span class="announcement-date msg-date" style="flex-shrink: 0;">{{ anuncio.fecha.strftime('%d/%m') }}</span>
+                    </div>
+
+                    <div class="announcement-body">
+                        <p class="msg-excerpt" style="margin-top: 4px;">{{ anuncio.contenido | striptags }}</p>
+                    </div>
+                        
+                    <div class="msg-full-content hidden" style="display:none;">{{ anuncio.contenido | safe }}</div>
+                    <span class="msg-priority hidden" style="display:none;">{{ anuncio.tipo }}</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="announcement-card info announcement-card-empty">
+                    <p>No hay anuncios</p>
+                </div>
+            {% endif %}
+            
+            <a href="{{ url_for('anuncios') }}" class="view-all-card">
+                <div class="arrow-circle">
+                    <svg><use href="#icon-flecha-derecha-larga"></use></svg>
+                </div>
+                <span>Más anuncios</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2 class="section-title">Herramientas</h2>
+        </div>
+        <div class="section-content-centered">
+            <div class="tools-grid">
+                <a href="{{ url_for('utilidades') }}#metronomo" class="tool-card metronomo-bg">
+                    <div class="tool-icon-circle">
+                        <svg><use href="#icon-metronomo"></use></svg>
+                    </div>
+                    <span>Metrónomo</span>
+                </a>
+                <a href="{{ url_for('utilidades') }}#afinador" class="tool-card afinador-bg">
+                    <div class="tool-icon-circle">
+                        <svg><use href="#icon-afinador"></use></svg>
+                    </div>
+                    <span>Afinador</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+</main>
+{% endblock %} 
+{% block extra_js %}
+<script>
+    /* ========================================== */
+    /* -------- APERTURA DE ANUNCIOS ------------ */
+    /* ========================================== */
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const openMsgBtns = document.querySelectorAll('.open-msg-btn');
+
+        openMsgBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const msgId = btn.getAttribute('data-id');
+
+                window.location.href = "{{ url_for('anuncios') }}?open=" + msgId;
+            });
+        });
+    });
+
+    /* ========================================== */
+    /* -------- COLOR DE BARRA DEL NAVEGADOR ---- */
+    /* ========================================== */
+
+    document.addEventListener('DOMContentLoaded', function() {
+        let metaThemeColor = document.querySelector('meta[name="theme-color"]');
+
+        if (metaThemeColor) {
+            metaThemeColor.setAttribute('content', '#55bebf');
+
+            setTimeout(() => {
+                metaThemeColor.content = '#55bebf';
+            }, 100);
+        }
+    });
+
+    /* ========================================== */
+    /* -------- BLOQUEO DE HISTORIAL ------------ */
+    /* ========================================== */
+
+    (function() {
+        function inyectarBloqueo() {
+            history.pushState(null, document.title, location.pathname + "#root");
+            history.pushState(null, document.title, location.pathname);
+        }
+
+        inyectarBloqueo();
+
+        window.addEventListener('popstate', function(event) {
+            history.pushState(null, document.title, location.pathname);
+
+            console.log("Navegación bloqueada: El Dashboard es el origen.");
+        });
+    })();
+</script>
+{% endblock %}

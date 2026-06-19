@@ -1,0 +1,1048 @@
+{% extends "base.html" %}
+
+{% block title %}Atempo - Calendario{% endblock %}
+ 
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calendario.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro/build/vanilla-calendar.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block cabecera %}
+    <header class="top-banner-reducido">
+        <h1 class="page-title">Calendario</h1>
+        <div class="spacer-banner"></div>
+    </header>
+{% endblock %}
+
+{% block contenido %}
+    <main class="main-body-reducido">
+        <div class="calendar-floating-container">
+            <div class="section-content-centered">
+                <div class="calendar-wrapper">
+                    <div id="calendar" class="vanilla-calendar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-details-section">
+            <div class="section-content-centered">
+                <h4 id="selected-date-text">Selecciona un día</h4>
+                <div id="event-list" class="calendar-event-list">
+                    <div class="no-events-card">
+                        <p>No tienes eventos programados para hoy</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if session.rol in ['admin', 'director'] %}
+        <div class="fab-overlay" id="fab-overlay"></div>
+        <div class="fab-container">
+           <div class="fab-menu-card" id="fab-menu">
+                <button class="fab-menu-item" id="btn-open-evento">
+                    <svg><use href="#icon-nota"></use></svg>
+                    <span>Añadir Ensayo o Evento</span>
+                </button>
+                <div class="fab-divider"></div>
+                <button class="fab-menu-item" id="btn-open-proyecto">
+                    <svg><use href="#icon-estrella"></use></svg>
+                    <span>Crear Nuevo Proyecto</span>
+                </button>
+            </div>
+            <button class="fab-main" id="fab-main">
+                <svg><use href="#icon-mas"></use></svg>
+            </button>
+        </div>
+
+        <div class="user-modal-overlay" id="modal-nuevo-evento">
+            <div class="user-modal-content">
+                <button class="btn-close-modal" id="close-evento-btn">
+                    <svg><use href="#icon-cerrar"></use></svg>
+                </button>
+                <div class="modal-header-profile">
+                    <h2 class="modal-name">Añadir Evento</h2>
+                    <span class="modal-role">Rutina de la Banda</span>
+                </div>
+                <div class="modal-scroll-body">
+                    <form action="/api/add_evento" method="POST" class="profile-section-card">
+                        <div class="form-group">
+                            <label>Título del Evento *</label>
+                            <input type="text" name="titulo" class="form-control" placeholder="Ej: Ensayo General" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="label-bold">Tipo de Evento</label>
+                            <div class="custom-select-wrapper" id="tipo-evento-wrapper">
+                                <input type="hidden" name="tipo" id="input-tipo-evento" value="Ensayo">
+                                
+                                <div class="custom-select-trigger">
+                                    <div class="trigger-content">
+                                        <svg class="tag-ensayo-text"><use href="#icon-instrumento"></use></svg>
+                                        <span class="trigger-text tag-ensayo-text">Ensayo</span>
+                                    </div>
+                                    <svg class="arrow-icon"><use href="#icon-flecha-derecha"></use></svg>
+                                </div>
+
+                                <div class="custom-options">
+                                    <div class="custom-option selected" data-value="Ensayo" data-icon="#icon-instrumento" data-class="tag-ensayo-text">
+                                        <svg class="tag-ensayo-text"><use href="#icon-instrumento"></use></svg>
+                                        <span class="tag-ensayo-text">Ensayo</span>
+                                    </div>
+                                    
+                                    <div class="custom-option" data-value="Ensayo General" data-icon="#icon-grupo" data-class="tag-ensayo-general-text">
+                                        <svg class="tag-ensayo-general-text"><use href="#icon-grupo"></use></svg>
+                                        <span class="tag-ensayo-general-text">Ensayo General</span>
+                                    </div>
+                                    
+                                    <div class="custom-option" data-value="Pasacalles" data-icon="#icon-bandera" data-class="tag-pasacalles-text">
+                                        <svg class="tag-pasacalles-text"><use href="#icon-bandera"></use></svg>
+                                        <span class="tag-pasacalles-text">Pasacalles</span>
+                                    </div>
+                                    
+                                    <div class="custom-option" data-value="Reunión" data-icon="#icon-reloj" data-class="tag-reunion-text">
+                                        <svg class="tag-reunion-text"><use href="#icon-reloj"></use></svg>
+                                        <span class="tag-reunion-text">Reunión</span>
+                                    </div>
+                                    
+                                    <div class="custom-option" data-value="Concierto" data-icon="#icon-estrella" data-class="tag-concierto-text">
+                                        <svg class="tag-concierto-text"><use href="#icon-estrella"></use></svg>
+                                        <span class="tag-concierto-text">Concierto</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 15px;">
+                            <div class="form-group" style="flex: 2;">
+                                <label>Fecha *</label>
+                                <input type="text" name="fecha" class="form-control fecha-picker" required>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Inicio *</label>
+                                <input type="time" name="hora_inicio" class="form-control" required>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Fin *</label>
+                                <input type="time" name="hora_fin" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Lugar</label>
+                            <input type="text" name="lugar" class="form-control" value="Local de ensayo">
+                        </div>
+                        <div class="form-group">
+                            <label>Proyectos Asociados (Opcional)</label>
+                            <div class="proyectos-checkbox-list" id="lista-proyectos-checkbox">
+                                <p style="font-size: 0.85rem; color: #64748b; font-style: italic; margin-top: 5px;">
+                                    Selecciona una fecha arriba para ver los proyectos disponibles.
+                                </p>
+                            </div>
+                            <button type="button" id="btn-nuevo-proyecto-inline" class="btn-crear-inline">+ Crear nuevo proyecto...</button>
+                        </div>
+                        <button type="submit" class="btn-primary btn-submit-form">Guardar Evento</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="user-modal-overlay" id="modal-nuevo-proyecto">
+            <div class="user-modal-content">
+                <button class="btn-close-modal" id="close-proyecto-btn">
+                    <svg><use href="#icon-cerrar"></use></svg>
+                </button>
+
+                <div class="modal-header-profile">
+                    <h2 class="modal-name">Crear Proyecto</h2>
+                </div>
+
+                <div class="modal-scroll-body">
+                    <form id="form-crear-proyecto" action="/api/add_proyecto" method="POST" class="profile-section-card">
+                        
+                        <div class="form-group">
+                            <label>Nombre del Proyecto / Actuación *</label>
+                            <input type="text" name="nombre" class="form-control" placeholder="Ej: Concierto de Navidad" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Lugar de la Actuación *</label>
+                            <input type="text" name="lugar" class="form-control" placeholder="Ej: Plaza Mayor o Auditorio" required>
+                        </div>
+
+                        <div style="display: flex; gap: 15px; align-items: center;"> 
+                            <div class="form-group" style="flex: 1;">
+                                <label class="label-bold">Fecha Estreno *</label>
+                                <input type="text" name="fecha" class="form-control fecha-picker" required>
+                            </div>
+                            
+                            <div class="form-group" style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                                <label class="label-bold">Color</label>
+                                <input type="hidden" name="color" id="color-input" value="#009688">
+                                
+                                <div class="radial-picker-container">
+                                    <div class="color-wheel" id="color-wheel">
+                                        <div class="wheel-overlay"></div>
+                                    </div>
+
+                                    <button type="button" class="main-color-circle" id="main-color-btn" style="background-color: #009688;">
+                                        <div class="inner-white-ring"></div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 15px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Inicio *</label>
+                                <input type="time" name="hora_inicio" class="form-control" required>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Fin *</label>
+                                <input type="time" name="hora_fin" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group checkbox-banner">
+                            <input type="checkbox" name="crear_evento_auto" id="crear_evento_auto" checked>
+                            <label for="crear_evento_auto">
+                                Crear automáticamente el evento de estreno/actuación
+                            </label>
+                        </div>
+                        
+                        <div class="form-group" id="tipo-evento-auto-container">
+                            <label>Tipo del nuevo evento *</label>
+                            <select name="tipo_evento_auto" class="form-control">
+                                <option value="Concierto" selected>Concierto</option>
+                                <option value="Ensayo">Ensayo</option>
+                                <option value="Pasacalles">Pasacalles</option>
+                                <option value="Reunión">Reunión</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary btn-submit-form btn-orange">Crear Proyecto</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="user-modal-overlay" id="modal-evento-detalles">
+            <div class="user-modal-content modal-detalles-reducido">
+                <button class="btn-close-modal" id="close-detalles-btn">
+                    <svg><use href="#icon-cerrar"></use></svg>
+                </button>
+                
+                <div class="modal-header-simple">
+                    <h2 id="detalle-titulo">Cargando...</h2>
+                    <div id="detalle-badges-scroll" class="badges-scroll-container"></div>
+                    <p id="detalle-tipo-lugar"></p>
+                </div>
+                
+                <div class="modal-body-minimal">
+                    <div class="event-time-display" id="detalle-fecha-hora"></div>
+
+                    <div id="admin-controls-section" class="admin-actions-minimal" style="display: none;">
+                        <button class="action-icon-btn btn-stats" id="btn-ver-stats" title="Estadísticas">
+                            <svg><use href="#icon-estadisticas"></use></svg>
+                        </button>
+                        <button class="action-icon-btn btn-edit-simple" title="Editar">
+                            <svg><use href="#icon-editar"></use></svg>
+                        </button>
+                        <button class="action-icon-btn btn-delete-simple" title="Eliminar">
+                            <svg><use href="#icon-papelera"></use></svg> </button>
+                    </div>
+                </div>
+
+                <div id="panel-stats-deslizable" class="stats-drawer">
+                    <div class="drawer-header">
+                        <button id="btn-back-stats" class="btn-back" title="Volver">
+                            <svg><use href="#icon-flecha-izquierda"></use></svg>
+                        </button>
+                        <h3>Asistencia</h3>
+                    </div>
+                    <div class="admin-stats-grid">
+                        <div class="admin-stats-box">
+                            <h4 class="admin-stats-subtitle">Previsión </h4>
+                            <div id="estado-rsvp-etiqueta"></div>
+                            <div id="lista-intencion" class="musico-list-scroll"></div>
+                        </div>
+                        <div class="admin-stats-box">
+                            <h4 class="admin-stats-subtitle">Asistencia Real</h4>
+                            <div id="estado-gps-etiqueta"></div>
+                            <div id="lista-real" class="musico-list-scroll"></div>
+                        </div>
+                    </div>
+                    <div id="stats-globales-proyecto" class="proyecto-stats-bar" style="display: none;">
+                        <div class="proyecto-stats-inner">
+                            <div class="proyecto-stats-info">
+                                <svg><use href="#icon-grupo"></use></svg>
+                                <span id="proyecto-nombre-stats">---</span>
+                            </div>
+                            <span class="badge badge-green stats-badge-compact" id="proyecto-asistencia-media">0% Media</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="user-modal-overlay" id="modal-editar-evento">
+            <div class="user-modal-content">
+                <button class="btn-close-modal" id="close-editar-btn">
+                    <svg><use href="#icon-cerrar"></use></svg>
+                </button>
+                
+                <div class="modal-header-profile">
+                    <h2 class="modal-name">Editar Evento</h2>
+                </div>
+                
+                <div class="modal-scroll-body">
+                    <form id="form-editar-evento" method="POST" class="profile-section-card">
+                        <div class="form-group">
+                            <label>Título del Evento *</label>
+                            <input type="text" name="titulo" id="edit-titulo" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo *</label>
+                            <select name="tipo" id="edit-tipo" class="form-control" required>
+                                <option value="Ensayo">Ensayo</option>
+                                <option value="Ensayo Cuerda">Ensayo por Cuerdas</option>
+                                <option value="Reunión">Reunión / Asamblea</option>
+                                <option value="Concierto">Concierto</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 15px;">
+                            <div class="form-group" style="flex: 2;">
+                                <label>Fecha *</label>
+                                <input type="text" name="fecha" id="edit-fecha" class="form-control fecha-picker-edit" required>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Inicio *</label>
+                                <input type="time" name="hora_inicio" id="edit-ini" class="form-control" required>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Fin *</label>
+                                <input type="time" name="hora_fin" id="edit-fin" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Lugar</label>
+                            <input type="text" name="lugar" id="edit-lugar" class="form-control">
+                        </div>
+                        <button type="submit" class="btn-primary btn-submit-form">Guardar Cambios</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="confirm-modal-overlay" id="modal-confirmar-borrar">
+            <div class="confirm-modal-content">
+                <div class="confirm-icon-warning">
+                    <svg><use href="#icon-danger"></use></svg>
+                </div>
+                <h3>¿Eliminar evento?</h3>
+                <p>Estás a punto de eliminar el evento <strong id="confirm-delete-event-name"></strong> de la programación. Esta acción no se puede deshacer.</p>
+                <div class="confirm-actions">
+                    <button class="btn-cancel" id="cancelar-borrado-btn">Cancelar</button>
+                    <button class="btn-confirm-delete" id="confirmar-borrado-btn">Sí, eliminar</button>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro/build/vanilla-calendar.min.js"></script>
+    <script type="application/json" id="datos-eventos">{{ eventos_dict | tojson | safe }}</script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* ========================================== */
+            /* -------- DATOS DEL CALENDARIO ------------ */
+            /* ========================================== */
+
+            const cajaDatos = document.getElementById('datos-eventos');
+            let eventosReales = cajaDatos?.textContent.trim() ? JSON.parse(cajaDatos.textContent) : {};
+
+            function obtenerContraste(hexcolor) {
+                if (!hexcolor) return 'black';
+
+                const hex = hexcolor.replace('#', '');
+
+                const r = parseInt(hex.substr(0, 2), 16);
+                const g = parseInt(hex.substr(2, 2), 16);
+                const b = parseInt(hex.substr(4, 2), 16);
+
+                const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+
+                return (yiq >= 128) ? '#1a1a1a' : 'white';
+            }
+
+            const popupsDinamicos = {};
+
+            for (const fecha in eventosReales) {
+                popupsDinamicos[fecha] = { modifier: 'vanilla-calendar-day__btn_has-event' };
+            }
+
+            /* ========================================== */
+            /* -------- INICIALIZACIÓN DEL CALENDARIO --- */
+            /* ========================================== */
+
+            const calendar = new VanillaCalendar('#calendar', {
+                settings: {
+                    lang: 'es-ES',
+                    selection: {
+                        day: 'single'
+                    }
+                },
+                popups: popupsDinamicos,
+                actions: {
+                    clickDay(event, self) {
+                        const date = self.selectedDates[0];
+
+                        if (!date) return;
+
+                        const d = new Date(date + 'T00:00:00');
+
+                        document.getElementById('selected-date-text').innerText =
+                            `Eventos para el ${d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`;
+
+                        const lista = document.getElementById('event-list');
+
+                        if (eventosReales[date]) {
+                            lista.innerHTML = eventosReales[date].map(ev => {
+                                const infoArr = Array.isArray(ev.proyectos_info) ? ev.proyectos_info : [];
+
+                                const etiquetasHTML = infoArr.map(p => {
+                                    const colorTexto = obtenerContraste(p.color);
+
+                                    return `<span class="project-badge" style="background-color: ${p.color}; color: ${colorTexto}; border: none;">${p.nombre}</span>`;
+                                }).join('');
+
+                                return `
+                                <div class="event-card card-${ev.tipo.toLowerCase().replace(/ /g, '-')} clickable-event" data-id="${ev.id}">
+                                    <div class="event-info">
+                                        <div class="event-title-wrapper">
+                                            <h3 class="title-truncate" title="${ev.titulo}">${ev.titulo}</h3>
+                                            <div class="badge-row-hidden">${etiquetasHTML}</div>
+                                        </div>
+                                        <p><strong>${ev.tipo}</strong> • ${ev.hora} • ${ev.lugar}</p>
+                                    </div>
+                                    <div class="event-arrow"><svg><use href="#icon-flecha-derecha"></use></svg></div>
+                                </div>`;
+                            }).join('');
+                        } else {
+                            lista.innerHTML = '<div class="no-events-card"><p>No hay eventos programados</p></div>';
+                        }
+                    },
+                },
+            });
+
+            calendar.init();
+
+            setTimeout(() => {
+                const hoy = new Date().toISOString().split('T')[0];
+
+                document.querySelector(`[data-calendar-day="${hoy}"]`)?.click();
+                document.getElementById('calendar').classList.add('calendario-listo');
+            }, 100);
+
+            /* ========================================== */
+            /* -------- MENÚ FLOTANTE DE CREACIÓN ------- */
+            /* ========================================== */
+
+            const fabContainer = document.querySelector('.fab-container');
+            const fabMain = document.getElementById('fab-main');
+            const fabOverlay = document.getElementById('fab-overlay');
+
+            const cerrarMenuFab = () => {
+                if (fabContainer) fabContainer.classList.remove('active');
+                if (fabOverlay) fabOverlay.classList.remove('active');
+            };
+
+            fabMain?.addEventListener('click', (e) => {
+                e.stopPropagation();
+
+                const estaActivo = fabContainer.classList.contains('active');
+
+                if (!estaActivo) {
+                    history.pushState({ modal: 'menu_fab' }, "", "#opciones");
+
+                    fabContainer.classList.add('active');
+                    fabOverlay.classList.add('active');
+                } else {
+                    if (window.location.hash === '#opciones') {
+                        history.back();
+                    } else {
+                        cerrarMenuFab();
+                    }
+                }
+            });
+
+            fabOverlay?.addEventListener('click', () => {
+                if (window.location.hash === '#opciones' || window.location.hash.startsWith('#nuevo')) {
+                    history.back();
+                } else {
+                    cerrarMenuFab();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') cerrarMenuFab();
+            });
+
+            document.querySelectorAll('.fab-menu-item').forEach(btn => {
+                btn.addEventListener('click', cerrarMenuFab);
+            });
+
+            /* ========================================== */
+            /* -------- APERTURA DE MODALES DE ALTA ----- */
+            /* ========================================== */
+
+            document.getElementById('btn-open-evento')?.addEventListener('click', () => {
+                history.replaceState({ modal: 'nuevo_evento' }, "", "#nuevo-evento");
+
+                fabContainer.classList.remove('active');
+                fabOverlay.classList.remove('active');
+
+                document.getElementById('modal-nuevo-evento').classList.add('active');
+            });
+
+            document.getElementById('btn-open-proyecto')?.addEventListener('click', () => {
+                history.replaceState({ modal: 'nuevo_proyecto' }, "", "#nuevo-proyecto");
+
+                fabContainer.classList.remove('active');
+                fabOverlay.classList.remove('active');
+
+                document.getElementById('modal-nuevo-proyecto').classList.add('active');
+            });
+
+            /* ========================================== */
+            /* -------- DETALLE DE EVENTO --------------- */
+            /* ========================================== */
+
+            const modalDetalles = document.getElementById('modal-evento-detalles');
+            const drawerStats = document.getElementById('panel-stats-deslizable');
+
+            document.getElementById('event-list').addEventListener('click', (e) => {
+                const card = e.target.closest('.clickable-event');
+
+                if (card) abrirDetallesEvento(card.dataset.id);
+            });
+
+            let eventoAbiertoActual = null;
+
+            function abrirDetallesEvento(id) {
+                eventoAbiertoActual = id;
+
+                if (!id || id === 'undefined') return alert("Error: ID de evento no encontrado.");
+
+                history.pushState({ modalAbierto: true, eventoId: id }, "", "#evento");
+
+                modalDetalles.classList.add('active');
+                document.getElementById('detalle-titulo').innerText = "Cargando...";
+
+                fetch(`/api/evento_detalles/${id}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if(!data.success) throw new Error(data.mensaje);
+
+                        const ev = data.evento;
+
+                        document.getElementById('detalle-titulo').innerText = ev.titulo;
+                        document.getElementById('detalle-tipo-lugar').innerText = `${ev.tipo} • ${ev.lugar}`;
+                        document.getElementById('detalle-fecha-hora').innerText = `${ev.fecha_str} | ${ev.hora_inicio} - ${ev.hora_fin}h`;
+
+                        const badgeContainer = document.getElementById('detalle-badges-scroll');
+                        badgeContainer.innerHTML = "";
+
+                        if (ev.proyectos_info && ev.proyectos_info.length > 0) {
+                            badgeContainer.style.display = 'flex';
+
+                            ev.proyectos_info.forEach(p => {
+                                const colorTexto = obtenerContraste(p.color);
+
+                                badgeContainer.insertAdjacentHTML(
+                                    'beforeend',
+                                    `<span class="project-badge" style="background-color: ${p.color}; color: ${colorTexto}; border: none;">${p.nombre}</span>`
+                                );
+                            });
+                        } else {
+                            badgeContainer.style.display = 'none';
+                        }
+
+                        const adminSec = document.getElementById('admin-controls-section');
+                        const pBox = document.getElementById('stats-globales-proyecto');
+
+                        if (ev.es_admin) {
+                            adminSec.style.display = 'flex';
+                            renderizarEstadisticas(ev);
+
+                            if (pBox && ev.proyectos_info.length > 0) {
+                                pBox.style.display = 'block';
+
+                                document.getElementById('proyecto-nombre-stats').innerText = ev.proyectos_info[0].nombre;
+                                document.getElementById('proyecto-asistencia-media').innerText = `${ev.asistencia_proyecto_media}% Asist. Media`;
+                            } else if (pBox) {
+                                pBox.style.display = 'none';
+                            }
+                        } else {
+                            adminSec.style.display = 'none';
+                        }
+                    })
+                    .catch(err => {
+                        document.getElementById('detalle-titulo').innerText = "Error";
+                        console.error("Fallo en detalles:", err);
+                    });
+            }
+
+            /* ========================================== */
+            /* -------- ELIMINACIÓN DE EVENTOS ---------- */
+            /* ========================================== */
+
+            const modalBorrar = document.getElementById('modal-confirmar-borrar');
+            const btnConfirmarBorrado = document.getElementById('confirmar-borrado-btn');
+            const btnCancelarBorrado = document.getElementById('cancelar-borrado-btn');
+
+            document.querySelector('.btn-delete-simple').addEventListener('click', () => {
+                if (!eventoAbiertoActual) return;
+
+                const nombreEvento = document.getElementById('detalle-titulo').innerText;
+
+                document.getElementById('confirm-delete-event-name').innerText = nombreEvento;
+
+                history.pushState({ modal: 'borrar_evento' }, "", "#borrar");
+
+                modalBorrar.classList.add('active');
+            });
+
+            btnCancelarBorrado.addEventListener('click', () => {
+                if (window.location.hash === '#borrar') {
+                    history.back();
+                } else {
+                    modalBorrar.classList.remove('active');
+                }
+            });
+
+            btnConfirmarBorrado.addEventListener('click', () => {
+                if (!eventoAbiertoActual) return;
+
+                btnConfirmarBorrado.innerText = "Eliminando...";
+                btnConfirmarBorrado.disabled = true;
+
+                fetch(`/api/delete_evento/${eventoAbiertoActual}`, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => {
+                        if(data.success) {
+                            modalBorrar.classList.remove('active');
+                            window.location.reload();
+                        } else {
+                            alert("Error al eliminar: " + data.mensaje);
+
+                            btnConfirmarBorrado.innerText = "Eliminar";
+                            btnConfirmarBorrado.disabled = false;
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        modalBorrar.classList.remove('active');
+                    });
+            });
+
+            /* ========================================== */
+            /* -------- EDICIÓN DE EVENTOS -------------- */
+            /* ========================================== */
+
+            document.querySelector('.btn-edit-simple').addEventListener('click', () => {
+                if (!eventoAbiertoActual) return;
+
+                history.pushState({ modal: 'editar_evento' }, "", "#editar");
+
+                fetch(`/api/evento_detalles/${eventoAbiertoActual}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        const ev = data.evento;
+
+                        document.getElementById('edit-titulo').value = ev.titulo;
+                        document.getElementById('edit-tipo').value = ev.tipo;
+                        document.getElementById('edit-lugar').value = ev.lugar;
+                        document.getElementById('edit-ini').value = ev.hora_inicio;
+                        document.getElementById('edit-fin').value = ev.hora_fin;
+
+                        const fechaInput = document.getElementById('edit-fecha');
+                        const [d, m, y] = ev.fecha_str.split('/');
+
+                        fechaInput.value = `${y}-${m}-${d}`;
+
+                        document.getElementById('form-editar-evento').action = `/api/update_evento/${eventoAbiertoActual}`;
+
+                        document.getElementById('modal-evento-detalles').classList.remove('active');
+                        document.getElementById('modal-editar-evento').classList.add('active');
+                    });
+            });
+
+            /* ========================================== */
+            /* -------- ESTADÍSTICAS DE ASISTENCIA ------ */
+            /* ========================================== */
+
+            function renderizarEstadisticas(ev) {
+                const rsvpTag = document.getElementById('estado-rsvp-etiqueta');
+                const gpsTag = document.getElementById('estado-gps-etiqueta');
+
+                if (ev.ha_comenzado) {
+                    rsvpTag.innerHTML = '<span class="badge badge-gray"><svg><use href="#icon-candado"></use></svg> Cerrado</span>';
+                    gpsTag.innerHTML = '<span class="badge badge-green"><svg><use href="#icon-pulso"></use></svg> Recibiendo Datos</span>';
+                } else {
+                    rsvpTag.innerHTML = '<span class="badge badge-green"><svg><use href="#icon-check-circulo"></use></svg> Abierto a cambios</span>';
+                    gpsTag.innerHTML = '<span class="badge badge-gray"><svg><use href="#icon-alerta-circulo"></use></svg> En espera</span>';
+                }
+
+                const i = ev.estadisticas.intencion;
+                let htmlRsvp = `<div class="list-title-main">Confirmados (${i.Voy.length})</div>`;
+
+                if (i.Voy.length > 0) {
+                    htmlRsvp += i.Voy.map(m => `<div class="list-item-musico">• ${m.nombre}</div>`).join('');
+                } else {
+                    htmlRsvp += '<div class="list-empty-msg">Nadie ha confirmado aún</div>';
+                }
+
+                document.getElementById('lista-intencion').innerHTML = htmlRsvp;
+
+                const r = ev.estadisticas.real;
+                let htmlGps = '';
+
+                if (ev.ha_comenzado) {
+                    htmlGps = `<div class="list-title-main">Fichados (${r.Presente.length})</div>`;
+
+                    if (r.Presente.length > 0) {
+                        htmlGps += r.Presente.map(m => `<div class="list-item-musico">• ${m.nombre}</div>`).join('');
+                    } else {
+                        htmlGps += '<div class="list-empty-msg">Nadie ha fichado aún</div>';
+                    }
+                } else {
+                    htmlGps = '<div class="list-empty-msg">La lista se activará<br>al comenzar el evento</div>';
+                }
+
+                document.getElementById('lista-real').innerHTML = htmlGps;
+            }
+
+            /* ========================================== */
+            /* -------- DRAWER DE ESTADÍSTICAS ---------- */
+            /* ========================================== */
+
+            const modalDetallesContent = document.querySelector('.modal-detalles-reducido');
+
+            document.getElementById('btn-ver-stats')?.addEventListener('click', () => {
+                history.pushState({ modal: 'stats_evento' }, "", "#stats");
+
+                if (drawerStats) drawerStats.classList.add('active');
+                if (modalDetallesContent) modalDetallesContent.classList.add('expanded-stats');
+            });
+
+            document.getElementById('btn-back-stats')?.addEventListener('click', () => {
+                if (window.location.hash === '#stats') {
+                    history.back();
+                } else {
+                    if (drawerStats) drawerStats.classList.remove('active');
+                    if (modalDetallesContent) modalDetallesContent.classList.remove('expanded-stats');
+                }
+            });
+
+            /* ========================================== */
+            /* -------- CIERRE GENERAL DE MODALES ------- */
+            /* ========================================== */
+
+            document.querySelectorAll('.btn-close-modal, .user-modal-overlay').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('user-modal-overlay') || e.target.closest('.btn-close-modal')) {
+                        e.stopPropagation();
+
+                        if (window.location.hash) {
+                            history.back();
+                        }
+                    }
+                });
+            });
+
+            /* ========================================== */
+            /* -------- PROYECTOS SEGÚN FECHA ----------- */
+            /* ========================================== */
+
+            function actualizarListaProyectos(fecha, contenedorId) {
+                const contenedor = document.getElementById(contenedorId);
+
+                if (!contenedor) return;
+
+                contenedor.style.opacity = "0.5";
+
+                fetch(`/api/proyectos_validos?fecha=${fecha}`)
+                    .then(res => {
+                        if (!res.ok) throw new Error("Fallo en el servidor");
+
+                        return res.json();
+                    })
+                    .then(data => {
+                        contenedor.style.opacity = "1";
+
+                        if (data.length === 0) {
+                            contenedor.innerHTML = '<p style="font-size: 0.85rem; color: #e74c3c; margin-top: 5px;">No hay proyectos programados a partir de esta fecha.</p>';
+                            return;
+                        }
+
+                        contenedor.innerHTML = data.map(p => `
+                            <label class="proyecto-checkbox-item">
+                                <input type="checkbox" name="proyectos" value="${p.id}">
+                                <span class="proyecto-color-dot" style="background-color: ${p.color};"></span>
+                                <span class="proyecto-nombre">${p.nombre}</span>
+                            </label>
+                        `).join('');
+                    })
+                    .catch(err => {
+                        contenedor.style.opacity = "1";
+                        contenedor.innerHTML = '<p style="font-size: 0.85rem; color: #e74c3c;">Error de conexión.</p>';
+
+                        console.error(err);
+                    });
+            }
+
+            flatpickr(".fecha-picker, .fecha-picker-edit", {
+                locale: "es",
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d/m/Y",
+                onChange: function(selectedDates, dateStr, instance) {
+                    if (dateStr) {
+                        actualizarListaProyectos(dateStr, 'lista-proyectos-checkbox');
+                    }
+                }
+            });
+
+            /* ========================================== */
+            /* -------- FLUJO EVENTO-PROYECTO ---------- */
+            /* ========================================== */
+
+            const formCrearProyecto = document.getElementById('form-crear-proyecto');
+            const btnNuevoProyectoInline = document.getElementById('btn-nuevo-proyecto-inline');
+            let vieneDesdeEvento = false;
+
+            btnNuevoProyectoInline?.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                document.getElementById('modal-nuevo-evento').classList.remove('active');
+                document.getElementById('modal-nuevo-proyecto').classList.add('active');
+
+                vieneDesdeEvento = true;
+            });
+
+            formCrearProyecto?.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const btnSubmit = formCrearProyecto.querySelector('button[type="submit"]');
+                const textoNormal = btnSubmit.innerText;
+
+                btnSubmit.innerText = "Guardando...";
+                btnSubmit.disabled = true;
+
+                fetch('/api/add_proyecto', {
+                    method: 'POST',
+                    body: new FormData(formCrearProyecto)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    btnSubmit.innerText = textoNormal;
+                    btnSubmit.disabled = false;
+
+                    if (data.success) {
+                        if (vieneDesdeEvento) {
+                            const listaProyectos = document.getElementById('lista-proyectos-checkbox');
+                            const colorGuardado = formCrearProyecto.querySelector('#color-input').value;
+                            const nombreGuardado = formCrearProyecto.querySelector('[name="nombre"]').value;
+
+                            const htmlCheckbox = `
+                                <label class="proyecto-checkbox-item">
+                                    <input type="checkbox" name="proyectos" value="${data.proyecto_id}" checked>
+                                    <span class="proyecto-color-dot" style="background-color: ${colorGuardado};"></span>
+                                    <span class="proyecto-nombre">${nombreGuardado}</span>
+                                </label>
+                            `;
+
+                            listaProyectos.insertAdjacentHTML('beforeend', htmlCheckbox);
+
+                            document.getElementById('modal-nuevo-proyecto').classList.remove('active');
+                            document.getElementById('modal-nuevo-evento').classList.add('active');
+
+                            formCrearProyecto.reset();
+                            vieneDesdeEvento = false;
+                        } else {
+                            window.location.reload();
+                        }
+                    } else {
+                        alert("Error al crear proyecto: " + (data.mensaje || "Error desconocido"));
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+
+                    btnSubmit.innerText = textoNormal;
+                    btnSubmit.disabled = false;
+
+                    alert("Error de conexión. Revisa si Python ha dado error.");
+                });
+            });
+
+            /* ========================================== */
+            /* -------- SELECTOR DE COLOR --------------- */
+            /* ========================================== */
+
+            const wheel = document.getElementById('color-wheel');
+            const mainBtn = document.getElementById('main-color-btn');
+            const colorInput = document.getElementById('color-input');
+
+            mainBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                wheel.classList.toggle('active');
+            });
+
+            wheel.addEventListener('click', (e) => {
+                const rect = wheel.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+
+                let angle = Math.atan2(y, x) * (180 / Math.PI);
+                angle = (angle + 360 + 90) % 360;
+
+                const colorHSL = `hsl(${angle}, 80%, 50%)`;
+
+                mainBtn.style.backgroundColor = colorHSL;
+
+                const ctx = document.createElement('canvas').getContext('2d');
+                ctx.fillStyle = colorHSL;
+                colorInput.value = ctx.fillStyle;
+
+                wheel.classList.remove('active');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.radial-picker-container')) {
+                    wheel.classList.remove('active');
+                }
+            });
+        });
+
+        /* ========================================== */
+        /* -------- EVENTO AUTOMÁTICO DE PROYECTO --- */
+        /* ========================================== */
+
+        const checkAutoEvento = document.getElementById('crear_evento_auto');
+        const containerTipoAuto = document.getElementById('tipo-evento-auto-container');
+
+        if (checkAutoEvento && containerTipoAuto) {
+            checkAutoEvento.addEventListener('change', (e) => {
+                containerTipoAuto.style.display = e.target.checked ? 'block' : 'none';
+            });
+        }
+
+        /* ========================================== */
+        /* -------- NAVEGACIÓN NATIVA --------------- */
+        /* ========================================== */
+
+        history.replaceState({ base: 'calendario' }, "", window.location.href);
+
+        window.addEventListener('popstate', (e) => {
+            let algoSeHaCerrado = false;
+
+            const modalBorrar = document.getElementById('modal-confirmar-borrar');
+            const drawerStats = document.getElementById('panel-stats-deslizable');
+            const modalEditar = document.getElementById('modal-editar-evento');
+            const modalProyecto = document.getElementById('modal-nuevo-proyecto');
+            const modalNuevoEvento = document.getElementById('modal-nuevo-evento');
+            const modalDetalles = document.getElementById('modal-evento-detalles');
+            const fabContainer = document.querySelector('.fab-container');
+            const fabOverlay = document.getElementById('fab-overlay');
+
+            if (modalBorrar && modalBorrar.classList.contains('active')) {
+                modalBorrar.classList.remove('active');
+                algoSeHaCerrado = true;
+            }
+            else if (drawerStats && drawerStats.classList.contains('active')) {
+                drawerStats.classList.remove('active');
+
+                const content = document.querySelector('.modal-detalles-reducido');
+
+                if (content) content.classList.remove('expanded-stats');
+
+                algoSeHaCerrado = true;
+            }
+            else if ((modalEditar && modalEditar.classList.contains('active')) ||
+                     (modalProyecto && modalProyecto.classList.contains('active')) ||
+                     (modalNuevoEvento && modalNuevoEvento.classList.contains('active'))) {
+
+                modalEditar?.classList.remove('active');
+                modalProyecto?.classList.remove('active');
+                modalNuevoEvento?.classList.remove('active');
+
+                fabOverlay?.classList.remove('active');
+
+                algoSeHaCerrado = true;
+            }
+            else if (fabContainer && fabContainer.classList.contains('active')) {
+                fabContainer.classList.remove('active');
+
+                fabOverlay?.classList.remove('active');
+
+                algoSeHaCerrado = true;
+            }
+            else if (modalDetalles && modalDetalles.classList.contains('active')) {
+                modalDetalles.classList.remove('active');
+
+                fabOverlay?.classList.remove('active');
+
+                algoSeHaCerrado = true;
+            }
+
+            if (!algoSeHaCerrado && !e.state) {
+                window.location.replace("{{ url_for('dashboard') }}");
+            }
+        });
+
+        /* ========================================== */
+        /* -------- SELECT PERSONALIZADO DE TIPO ---- */
+        /* ========================================== */
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const wrapper = document.getElementById('tipo-evento-wrapper');
+
+            if (!wrapper) return;
+
+            const trigger = wrapper.querySelector('.custom-select-trigger');
+            const options = wrapper.querySelectorAll('.custom-option');
+            const inputHidden = document.getElementById('input-tipo-evento');
+            const triggerContent = trigger.querySelector('.trigger-content');
+
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+
+                wrapper.classList.toggle('open');
+            });
+
+            options.forEach(option => {
+                option.addEventListener('click', () => {
+                    const val = option.getAttribute('data-value');
+                    const icon = option.getAttribute('data-icon');
+                    const colorClass = option.getAttribute('data-class');
+                    const text = option.querySelector('span').innerText;
+
+                    inputHidden.value = val;
+
+                    triggerContent.innerHTML = `
+                        <svg class="${colorClass}"><use href="${icon}"></use></svg>
+                        <span class="trigger-text ${colorClass}">${text}</span>
+                    `;
+
+                    options.forEach(opt => opt.classList.remove('selected'));
+
+                    option.classList.add('selected');
+                    wrapper.classList.remove('open');
+                });
+            });
+
+            document.addEventListener('click', () => wrapper.classList.remove('open'));
+        });
+    </script>
+{% endblock %}

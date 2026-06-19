@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}Atempo - Gestión de Proyectos{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/proyectos.css') }}">
+{% endblock %}
+
+{% block cabecera %}
+    <header class="top-banner-reducido">
+        <h1 class="page-title">Proyectos</h1>
+        <div class="spacer-banner"></div>
+    </header>
+{% endblock %}
+
+{% block contenido %}
+<main class="main-body-reducido">
+    <div class="section-content-centered">
+        
+        <div class="segment-control-container">
+            <button class="segment-btn active" onclick="switchTab(event, 'tab-activos')">En Curso</button>
+            <button class="segment-btn" onclick="switchTab(event, 'tab-historial')">Historial</button>
+        </div>
+
+        <div id="tab-activos" class="tab-content active">
+            {% if activos %}
+                <div class="proyectos-list">
+                {% for p in activos %}
+                    <div class="project-card" onclick="abrirEditarProyecto('{{ p.id }}', '{{ p.nombre }}', '{{ p.fecha.strftime('%Y-%m-%d') }}', '{{ p.hora_inicio_str }}', '{{ p.hora_fin_str }}', '{{ p.lugar_str }}', '{{ p.color }}')">
+                        <div class="project-info">
+                            <div class="project-color-avatar" style="background-color: {{ p.color }}1A; color: {{ p.color }}; border: 1px solid {{ p.color }}33;">
+                                <svg><use href="#icon-estrella"></use></svg>
+                            </div>
+                            <div class="project-details">
+                                <h3 class="project-name">{{ p.nombre }}</h3>
+                                <span class="project-date">
+                                    <svg style="width: 14px; height: 14px;"><use href="#icon-reloj"></use></svg>
+                                    Estreno: {{ p.fecha.strftime('%d/%m/%Y') }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="project-actions">
+                            <button class="btn-icon edit" title="Editar">
+                                <svg><use href="#icon-editar"></use></svg>
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <svg><use href="#icon-estrella"></use></svg>
+                    <p>No hay proyectos en curso actualmente.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div id="tab-historial" class="tab-content">
+            {% if historial %}
+                <div class="proyectos-list">
+                {% for p in historial %}
+                    <div class="project-card history-card">
+                        <div class="project-info">
+                            <div class="project-color-avatar" style="background-color: #f1f5f9; color: #94a3b8;">
+                                <svg><use href="#icon-estrella"></use></svg>
+                            </div>
+                            <div class="project-details">
+                                <h3 class="project-name">{{ p.nombre }}</h3>
+                                <span class="project-date">
+                                    Finalizado el {{ p.fecha.strftime('%d/%m/%Y') }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="project-actions">
+                            <span class="status-badge">Pasado</span>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <svg><use href="#icon-reloj"></use></svg>
+                    <p>El historial de proyectos está vacío.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <div class="user-modal-overlay" id="modal-editar-proyecto">
+        <div class="user-modal-content">
+            <button class="btn-close-modal" id="close-edit-modal-btn">
+                <svg><use href="#icon-cerrar"></use></svg>
+            </button>
+            
+            <div class="modal-header-profile">
+                <div class="user-avatar modal-avatar" id="edit-p-avatar-preview" style="border-radius: 18px;">
+                    <svg><use href="#icon-estrella"></use></svg>
+                </div>
+                <h2 class="modal-name">Editar Proyecto</h2>
+                <span class="modal-role">Ajustes de la actuación</span>
+            </div>
+            
+            <div class="modal-scroll-body">
+                <form id="form-edit-proyecto" method="POST" class="profile-section-card">
+                    <div class="form-group">
+                        <label>Nombre del Proyecto / Actuación *</label>
+                        <input type="text" name="nombre" id="edit-p-nombre" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Lugar de la Actuación</label>
+                        <input type="text" name="lugar" id="edit-p-lugar" class="form-control">
+                    </div>
+
+                    <div style="display: flex; gap: 15px; align-items: center;"> 
+                        <div class="form-group" style="flex: 1;">
+                            <label>Fecha Estreno *</label>
+                            <input type="date" name="fecha" id="edit-p-fecha" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group" style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                            <label>Color</label>
+                            <input type="hidden" name="color" id="edit-p-color" value="#009688">
+                            
+                            <div class="radial-picker-container">
+                                <div class="color-wheel" id="color-wheel-edit"></div>
+                                <button type="button" class="main-color-circle" id="main-color-btn-edit" style="background-color: #009688;">
+                                    <div class="inner-white-ring"></div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 15px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>Inicio *</label>
+                            <input type="time" name="hora_inicio" id="edit-p-hora-inicio" class="form-control" required>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Fin *</label>
+                            <input type="time" name="hora_fin" id="edit-p-hora-fin" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-save-project">
+                        <svg><use href="#icon-guardar"></use></svg> Guardar Cambios
+                    </button>
+                </form>
+                
+                <button type="button" class="btn-danger-block" id="btn-iniciar-borrado">
+                    <svg><use href="#icon-papelera"></use></svg> Eliminar Proyecto
+                </button>
+
+                <form id="form-delete-proyecto" method="POST" style="display: none;"></form>
+            </div>
+        </div>
+    </div>
+
+    <div class="confirm-modal-overlay" id="confirm-delete-modal">
+        <div class="confirm-modal-content">
+            <div class="confirm-icon-warning">
+                <svg><use href="#icon-danger"></use></svg>
+            </div>
+            <h3>¿Eliminar Proyecto?</h3>
+            <p>Se borrará el proyecto <strong id="confirm-delete-name"></strong> de la base de datos y se desvinculará de todos sus ensayos.</p>
+            <div class="confirm-actions">
+                <button class="btn-cancel" id="btn-cancel-delete">Cancelar</button>
+                <button class="btn-confirm-delete" id="btn-confirm-delete">Sí, eliminar</button>
+            </div>
+        </div>
+    </div>
+
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    /* ========================================== */
+    /* -------- HISTORIAL INICIAL --------------- */
+    /* ========================================== */
+
+    history.pushState({ base: 'gestion_proyectos' }, "", window.location.href);
+
+    /* ========================================== */
+    /* -------- REFERENCIAS PRINCIPALES --------- */
+    /* ========================================== */
+
+    const editModal = document.getElementById('modal-editar-proyecto');
+    const confirmModal = document.getElementById('confirm-delete-modal');
+
+    /* ========================================== */
+    /* -------- CAMBIO DE PESTAÑAS -------------- */
+    /* ========================================== */
+
+    window.switchTab = function(evt, tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.segment-btn').forEach(btn => btn.classList.remove('active'));
+
+        document.getElementById(tabName).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    };
+
+    /* ========================================== */
+    /* -------- APERTURA DE EDICIÓN ------------- */
+    /* ========================================== */
+
+    window.abrirEditarProyecto = function(id, nombre, fecha, hora_inicio, hora_fin, lugar, color) {
+        document.getElementById('edit-p-nombre').value = nombre;
+        document.getElementById('edit-p-fecha').value = fecha;
+        document.getElementById('edit-p-hora-inicio').value = hora_inicio;
+        document.getElementById('edit-p-hora-fin').value = hora_fin;
+        document.getElementById('edit-p-lugar').value = lugar;
+
+        document.getElementById('edit-p-color').value = color;
+        document.getElementById('main-color-btn-edit').style.backgroundColor = color;
+
+        const avatar = document.getElementById('edit-p-avatar-preview');
+
+        avatar.style.backgroundColor = color + '1A';
+        avatar.style.color = color;
+        avatar.style.border = `1px solid ${color}33`;
+
+        document.getElementById('form-edit-proyecto').action = `/api/update_proyecto/${id}`;
+        document.getElementById('form-delete-proyecto').action = `/api/delete_proyecto/${id}`;
+        document.getElementById('confirm-delete-name').innerText = nombre;
+
+        history.pushState({ modal: 'editar' }, "", "#editar");
+
+        editModal.classList.add('active');
+    };
+
+    /* ========================================== */
+    /* -------- SELECTOR DE COLOR --------------- */
+    /* ========================================== */
+
+    const wheel = document.getElementById('color-wheel-edit');
+    const mainBtn = document.getElementById('main-color-btn-edit');
+    const colorInput = document.getElementById('edit-p-color');
+    const avatarPreview = document.getElementById('edit-p-avatar-preview');
+
+    mainBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        wheel.classList.toggle('active');
+    });
+
+    wheel.addEventListener('click', (e) => {
+        e.stopPropagation();
+
+        const rect = wheel.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+
+        let angle = Math.atan2(y, x) * (180 / Math.PI);
+        angle = (angle + 360 + 90) % 360;
+
+        const colorHSL = `hsl(${angle}, 80%, 50%)`;
+
+        mainBtn.style.backgroundColor = colorHSL;
+
+        const ctx = document.createElement('canvas').getContext('2d');
+
+        ctx.fillStyle = colorHSL;
+
+        const hexColor = ctx.fillStyle;
+
+        colorInput.value = hexColor;
+
+        avatarPreview.style.backgroundColor = hexColor + '1A';
+        avatarPreview.style.color = hexColor;
+        avatarPreview.style.border = `1px solid ${hexColor}33`;
+
+        wheel.classList.remove('active');
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.radial-picker-container')) {
+            wheel.classList.remove('active');
+        }
+    });
+
+    /* ========================================== */
+    /* -------- ELIMINACIÓN DE PROYECTO --------- */
+    /* ========================================== */
+
+    document.getElementById('btn-iniciar-borrado').addEventListener('click', () => {
+        history.pushState({ modal: 'borrar' }, "", "#borrar");
+
+        confirmModal.classList.add('active');
+    });
+
+    document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+        document.getElementById('form-delete-proyecto').submit();
+    });
+
+    document.getElementById('btn-cancel-delete').addEventListener('click', () => {
+        if (window.location.hash === '#borrar') {
+            history.back();
+        } else {
+            confirmModal.classList.remove('active');
+        }
+    });
+
+    /* ========================================== */
+    /* -------- CIERRE DE MODAL DE EDICIÓN ------ */
+    /* ========================================== */
+
+    const cerrarEditar = () => {
+        if (window.location.hash === '#editar') {
+            history.back();
+        } else {
+            editModal.classList.remove('active');
+        }
+    };
+
+    document.getElementById('close-edit-modal-btn').addEventListener('click', cerrarEditar);
+
+    /* ========================================== */
+    /* -------- NAVEGACIÓN NATIVA --------------- */
+    /* ========================================== */
+
+    window.addEventListener('popstate', () => {
+        let algoAbierto = false;
+
+        if (confirmModal.classList.contains('active')) {
+            confirmModal.classList.remove('active');
+            algoAbierto = true;
+        }
+        else if (editModal.classList.contains('active')) {
+            editModal.classList.remove('active');
+            algoAbierto = true;
+        }
+
+        if (!algoAbierto) {
+            window.location.replace("{{ url_for('dashboard') }}");
+        }
+    });
+</script>
+{% endblock %}

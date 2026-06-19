@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Atempo - Utilidades{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/utilidades.css') }}">
+{% endblock %}
+
+{% block cabecera %}
+    <header class="top-banner-reducido">
+        <h1 class="page-title">Utilidades</h1>
+        <div class="spacer-banner"></div>
+    </header>
+{% endblock %}
+
+{% block contenido %}
+
+<main class="main-body-reducido">
+
+    <svg style="display: none;">
+        <symbol id="icon-drum" viewBox="0 0 32 32" fill="currentColor">
+            <path d="M 27.1875 5.09375 L 16.125 10.34375 C 15.804688 10.128906 15.414063 10 15 10 C 13.894531 10 13 10.894531 13 12 C 13 13.105469 13.894531 14 15 14 C 16.050781 14 16.921875 13.1875 17 12.15625 L 23.0625 9.28125 C 24.878906 10.046875 26 11.046875 26 12 C 26 13.886719 21.722656 16 16 16 C 10.277344 16 6 13.886719 6 12 C 6 10.113281 10.277344 8 16 8 C 16.171875 8 16.328125 7.996094 16.5 8 L 20.03125 6.34375 C 18.777344 6.132813 17.433594 6 16 6 C 9.160156 6 4 8.578125 4 12 L 4 22 C 4 22.988281 4.445313 23.894531 5.125 24.625 C 5.804688 25.355469 6.730469 25.945313 7.8125 26.4375 C 9.976563 27.421875 12.839844 28 16 28 C 19.160156 28 22.023438 27.421875 24.1875 26.4375 C 25.269531 25.945313 26.195313 25.355469 26.875 24.625 C 27.554688 23.894531 28 22.988281 28 22 L 28 12 C 28 10.523438 27.023438 9.210938 25.375 8.1875 L 28.03125 6.90625 Z M 6 15.40625 C 7.015625 16.171875 8.378906 16.800781 10 17.25 L 10 25.15625 C 9.5 25 9.042969 24.816406 8.625 24.625 C 7.71875 24.210938 7.027344 23.714844 6.59375 23.25 C 6.160156 22.785156 6 22.394531 6 22 Z M 26 15.40625 L 26 22 C 26 22.394531 25.839844 22.785156 25.40625 23.25 C 24.972656 23.714844 24.28125 24.210938 23.375 24.625 C 22.957031 24.816406 22.5 25 22 25.15625 L 22 17.25 C 23.621094 16.800781 24.984375 16.171875 26 15.40625 Z M 12 17.6875 C 13.242188 17.894531 14.582031 18 16 18 C 17.417969 18 18.757813 17.894531 20 17.6875 L 20 25.625 C 18.769531 25.855469 17.421875 26 16 26 C 14.578125 26 13.230469 25.855469 12 25.625 Z"></path>
+        </symbol>
+    </svg>
+
+    <div class="section-content-centered">
+        <div class="utilidades-container">
+
+            <div class="tools-grid">
+                
+                <div class="tool-card" id="btn-metronomo" onclick="openTool('metronomo')">
+                    <div class="tool-icon-bg metronomo-bg">
+                        <svg><use href="#icon-metronomo"></use></svg>
+                    </div>
+                    <div class="tool-info">
+                        <h3>Metrónomo</h3>
+                        <span>Tempo y ritmo</span>
+                    </div>
+                    <div class="tool-arrow">
+                        <svg><use href="#icon-flecha-derecha"></use></svg>
+                    </div>
+                </div>
+
+                <div class="tool-card" id="btn-afinador" onclick="openTool('afinador')">
+                    <div class="tool-icon-bg afinador-bg">
+                        <svg><use href="#icon-afinador"></use></svg>
+                    </div>
+                    <div class="tool-info">
+                        <h3>Afinador</h3>
+                        <span>Entonación precisa</span>
+                    </div>
+                    <div class="tool-arrow">
+                        <svg><use href="#icon-flecha-derecha"></use></svg>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div id="tool-overlay" class="tool-overlay">
+        
+        <header class="tool-overlay-header">
+            <button class="overlay-close-btn" onclick="closeTool()">
+                <svg><use href="#icon-flecha-izquierda"></use></svg>
+            </button>
+            <h1 class="overlay-title" id="overlay-title">Herramienta</h1>
+        </header>
+
+        <div id="tool-workspace" class="tool-workspace"></div>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/afinador.js') }}"></script>
+<script src="{{ url_for('static', filename='js/metronomo.js') }}"></script>
+
+<script>
+    /* ========================================== */
+    /* -------- PLANTILLAS DE HERRAMIENTAS ------ */
+    /* ========================================== */
+
+    const toolTemplates = {
+        afinador: `
+            <div class="tuner-wrapper animate-fade-in">
+                <div class="tuner-display-card">
+
+                    <div class="reference-freq-container">
+                        <button class="freq-btn" onclick="TunerApp.changeReferenceFreq(-1)">-</button>
+                        <span id="reference-freq-value">440 Hz</span>
+                        <button class="freq-btn" onclick="TunerApp.changeReferenceFreq(1)">+</button>
+                    </div>
+
+                    <div class="note-display">
+                        <span id="note-letter">-</span>
+                        <div class="frequency-text"><span id="frequency-value">000.0</span> Hz</div>
+                    </div>
+
+                    <div class="tuner-gauge">
+                        <div class="gauge-scale">
+                            <span class="scale-mark">-50</span>
+                            <span class="scale-mark">0</span>
+                            <span class="scale-mark">+50</span>
+                        </div>
+                        <div class="gauge-arc">
+                            <div id="gauge-needle" class="needle"></div>
+                            <div id="perfect-light" class="perfect-dot"></div>
+                        </div>
+                    </div>
+
+                    <canvas id="wave-canvas" class="wave-visualizer"></canvas>
+                </div>
+
+                <div class="tuner-controls">
+                    <button id="btn-toggle-tuner" class="btn-main" onclick="TunerApp.toggle()">
+                        Iniciar Afinador
+                    </button>
+                    <p class="mic-status">Requiere permiso de micrófono</p>
+                </div>
+            </div>
+        `,
+        metronomo: `
+            <div class="metronome-wrapper animate-fade-in">
+
+                <div class="tool-display-card">
+                    <div class="bpm-display">
+                        <button class="bpm-btn" onclick="MetronomeApp.changeBpm(-1)">-</button>
+                        <div class="bpm-value-container">
+                            <span id="bpm-value">120</span>
+                            <span class="bpm-label">BPM</span>
+                        </div>
+                        <button class="bpm-btn" onclick="MetronomeApp.changeBpm(1)">+</button>
+                    </div>
+
+                    <div class="beat-indicators" id="beat-indicators"></div>
+                </div>
+
+                <div class="metronome-settings">
+                    <input type="range" id="bpm-slider" min="40" max="240" value="120" oninput="MetronomeApp.sliderInput(this.value)">
+
+                    <div class="measure-selector">
+                        <span class="measure-label">Compás:</span>
+                        <button class="measure-btn" onclick="MetronomeApp.setMeasure(1, this)">1</button>
+                        <button class="measure-btn" onclick="MetronomeApp.setMeasure(2, this)">2</button>
+                        <button class="measure-btn" onclick="MetronomeApp.setMeasure(3, this)">3</button>
+                        <button class="measure-btn active" onclick="MetronomeApp.setMeasure(4, this)">4</button>
+                        <button class="measure-btn" onclick="MetronomeApp.setMeasure(6, this)">6</button>
+                    </div>
+                </div>
+
+                <div class="metronome-controls">
+                    <button id="btn-toggle-metronome" class="btn-main play-btn" onclick="MetronomeApp.toggle()">
+                        <svg><use href="#icon-play"></use></svg>
+                        <span id="text-toggle-metronome">Iniciar</span>
+                    </button>
+
+                    <button class="tap-btn-subtle" onclick="MetronomeApp.tapTempo()">
+                        <svg><use href="#icon-tambor"></use></svg>
+                        TAP Tempo
+                    </button>
+                </div>
+            </div>
+        `
+    };
+
+    /* ========================================== */
+    /* -------- APERTURA DE HERRAMIENTAS -------- */
+    /* ========================================== */
+
+    function openTool(name, fromDeepLink = false) {
+        if (typeof TunerApp !== 'undefined' && TunerApp.stop) TunerApp.stop();
+        if (typeof MetronomeApp !== 'undefined' && MetronomeApp.stop) MetronomeApp.stop();
+
+        const overlay = document.getElementById('tool-overlay');
+        const workspace = document.getElementById('tool-workspace');
+        const title = document.getElementById('overlay-title');
+
+        if (!fromDeepLink) {
+            history.pushState({ tool: name }, "", "#" + name);
+        }
+
+        workspace.innerHTML = toolTemplates[name];
+        title.innerText = (name === 'afinador') ? 'Afinador' : 'Metrónomo';
+
+        overlay.classList.remove('hidden-off-screen');
+
+        requestAnimationFrame(() => {
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        if (name === 'metronomo' && typeof MetronomeApp !== 'undefined') {
+            MetronomeApp.init();
+        }
+    }
+
+    /* ========================================== */
+    /* -------- CIERRE DE HERRAMIENTAS ---------- */
+    /* ========================================== */
+
+    function cerrarHerramientaUI() {
+        if (typeof TunerApp !== 'undefined' && TunerApp.stop) TunerApp.stop();
+        if (typeof MetronomeApp !== 'undefined' && MetronomeApp.stop) MetronomeApp.stop();
+
+        const overlay = document.getElementById('tool-overlay');
+
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+
+        setTimeout(() => {
+            if (!overlay.classList.contains('active')) {
+                overlay.classList.add('hidden-off-screen');
+                document.getElementById('tool-workspace').innerHTML = '';
+            }
+        }, 350);
+    }
+
+    function closeTool() {
+        if (window.location.hash) {
+            history.back();
+        } else {
+            cerrarHerramientaUI();
+        }
+    }
+
+    /* ========================================== */
+    /* -------- APERTURA DESDE DASHBOARD -------- */
+    /* ========================================== */
+
+    const atajoInicial = window.location.hash;
+
+    history.replaceState({ base: 'utilidades' }, "", window.location.pathname);
+
+    window.addEventListener('DOMContentLoaded', () => {
+        if (atajoInicial === '#metronomo' || atajoInicial === '#afinador') {
+            const toolName = atajoInicial.substring(1);
+
+            setTimeout(() => {
+                openTool(toolName, false);
+            }, 100);
+        }
+    });
+
+    /* ========================================== */
+    /* -------- NAVEGACIÓN NATIVA --------------- */
+    /* ========================================== */
+
+    window.addEventListener('popstate', (e) => {
+        const overlay = document.getElementById('tool-overlay');
+
+        if (overlay && overlay.classList.contains('active')) {
+            cerrarHerramientaUI();
+        } else {
+            window.location.replace("{{ url_for('dashboard') }}");
+        }
+    });
+</script>
+{% endblock %}

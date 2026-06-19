@@ -1,0 +1,727 @@
+{% extends "base.html" %}
+
+{% block title %}Atempo - Anuncios{% endblock %}
+
+{% block theme_color %}#f4f6f9{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/anuncios.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/perfil.css') }}">
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+{% endblock %}
+
+{% block cabecera %}
+    <header class="top-banner-reducido">
+        <h1 class="page-title">Anuncios</h1>
+        <div class="spacer-banner"></div>
+    </header>
+{% endblock %}
+
+{% block contenido %}
+    <main class="main-body-reducido">
+
+        <div class="messages-floating-container">
+            <div class="section-content-centered messages-header-row">
+                <p class="unread-count" id="contador-mensajes" data-count="{{ no_leidos }}">
+                    {% if no_leidos == 1 %}
+                        1 mensaje sin leer
+                    {% else %}
+                        {{ no_leidos }} mensajes sin leer
+                    {% endif %}
+                </p>
+                <button class="btn-select-mode" id="btn-toggle-select">Seleccionar</button>
+            </div>
+        </div>
+
+        <div class="messages-grey-content" id="messages-container">
+            <div class="section-content-centered">
+
+               <div class="announcements-feed">
+                    {% if mensajes %}
+                        {% for mensaje in mensajes %}
+                        <div class="announcement-card {% if not mensaje.leido %}unread{% endif %} card-{{ mensaje.tipo }}" data-id="{{ mensaje.id }}">
+                            <div class="checkbox-col">
+                               <input type="checkbox" class="msg-checkbox" value="{{ mensaje.id }}" autocomplete="off">
+                            </div>
+                            <div class="announcement-main open-msg-btn">
+                                <div class="status-col"><div class="status-dot"></div></div>
+                                <div class="content-col">
+                                    <div class="announcement-header">
+                                        <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                                            <h3 class="msg-title">{{ mensaje.asunto }}</h3>
+
+                                            {% if mensaje.tipo == 'urgente' %}
+                                                <span class="announcement-tag tag-urgente" style="font-size: 0.6rem; padding: 2px 6px;">Urgente</span>
+                                            {% elif mensaje.tipo == 'aviso' %}
+                                                <span class="announcement-tag tag-aviso" style="font-size: 0.6rem; padding: 2px 6px;">Aviso</span>
+                                            {% endif %}
+                                        </div>
+
+                                        <span class="date msg-date">{{ mensaje.fecha.strftime('%d/%m/%y') }}</span>
+                                    </div>
+                                    <p class="msg-excerpt">{{ mensaje.contenido | striptags }}</p>
+
+                                    <div class="msg-full-content hidden" style="display:none;">{{ mensaje.contenido | safe }}</div>
+                                    <span class="msg-priority hidden" style="display:none;">{{ mensaje.tipo }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state-message">
+                            <svg><use href="#icon-no-leido"></use></svg>
+                            <p>No tienes ningún anuncio en tu buzón.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+        <div class="bulk-action-bar" id="bulk-action-bar">
+            <button class="action-btn" id="btn-mark-read">
+                <svg><use href="#icon-leido"></use></svg>
+                <span>Leído</span>
+            </button>
+            <button class="action-btn" id="btn-mark-unread">
+                <svg><use href="#icon-no-leido"></use></svg>
+                <span>No Leído</span>
+            </button>
+            <button class="action-btn danger" id="btn-delete-msgs">
+                <svg><use href="#icon-papelera"></use></svg>
+                <span>Borrar</span>
+            </button>
+        </div>
+
+        <div class="fab-overlay" id="fab-overlay"></div>
+
+        <div class="user-modal-overlay" id="modal-leer-anuncio">
+            <div class="user-modal-content">
+
+                <div class="modal-toolbar">
+                    <button class="toolbar-btn btn-back-modal" id="close-leer-btn" type="button">
+                        <svg><use href="#icon-flecha-izquierda"></use></svg>
+                    </button>
+
+                    <div style="display: flex; gap: 5px;">
+                        {% if session.rol in ['admin', 'director'] %}
+                        <button class="toolbar-btn" id="btn-edit-single-msg" type="button" title="Editar anuncio">
+                            <svg><use href="#icon-editar"></use></svg>
+                        </button>
+                        {% endif %}
+
+                        <button class="toolbar-btn btn-delete-single danger-icon" id="btn-delete-single-msg" type="button">
+                            <svg><use href="#icon-papelera"></use></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="modal-header-profile modal-header-clean">
+                    <span class="announcement-tag tag-info" id="view-tag">Info</span>
+                    <h2 class="modal-name view-title-large" id="view-title">Título del Anuncio</h2>
+                    <span class="modal-role" id="view-date">24/05/24</span>
+                </div>
+
+                <div class="modal-scroll-body">
+                    <div class="announcement-full-text" id="view-content">
+                        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="confirm-modal-overlay" id="modal-confirmar-borrado">
+            <div class="confirm-modal-content">
+                <div class="confirm-icon-warning">
+                    <svg><use href="#icon-papelera"></use></svg>
+                </div>
+
+                <h3>¿Borrar mensaje?</h3>
+                <p id="texto-confirmacion-borrado">
+                    ¿Estás seguro de que quieres borrar X mensaje(s)? Esta acción no se puede deshacer.
+                </p>
+
+                <div class="confirm-actions">
+                    <button type="button" id="btn-cancelar-borrado" class="btn-cancel">Cancelar</button>
+                    <button type="button" id="btn-confirmar-borrado" class="btn-confirm-delete">Borrar</button>
+                </div>
+            </div>
+        </div>
+
+        {% if session.rol in ['admin', 'director'] %}
+        <div class="fab-container">
+            <button class="fab-main" id="fab-main-anuncio">
+                <svg><use href="#icon-mas"></use></svg>
+            </button>
+        </div>
+
+        <div class="user-modal-overlay" id="modal-nuevo-anuncio">
+            <div class="user-modal-content modal-bg-alt">
+
+                <div class="modal-toolbar toolbar-clean">
+                    <button class="toolbar-btn btn-back-modal btn-back-white" id="close-crear-btn" type="button">
+                        <svg><use href="#icon-flecha-izquierda"></use></svg>
+                    </button>
+                    <div class="spacer-40"></div>
+                </div>
+
+                <div class="modal-header-profile header-create-msg">
+                    <h2 class="modal-name title-create-msg">Nuevo Anuncio</h2>
+                    <span class="modal-role subtitle-create-msg">Se notificará a toda la banda</span>
+                </div>
+
+                <div class="modal-scroll-body body-no-padding">
+                    <form action="/api/add_anuncio" method="POST" id="form-gestion-anuncio" class="profile-section-card form-card-clean">
+
+                        <div class="form-group form-group-spacing">
+                            <label class="label-bold">Título del Anuncio *</label>
+                            <input type="text" name="titulo" class="form-control input-modern" placeholder="Ej: Ensayo General" required>
+                        </div>
+
+                        <div class="form-group form-group-spacing custom-select-wrapper">
+                            <label class="label-bold">Prioridad / Tipo *</label>
+
+                            <input type="hidden" name="prioridad" id="prioridad-input" value="info" required>
+
+                            <div class="custom-select-trigger input-modern" id="prioridad-trigger">
+                                <span class="trigger-text tag-info-text">Información</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#4a5568" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dropdown-icon"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </div>
+
+                            <ul class="custom-options" id="prioridad-options">
+                                <li class="custom-option tag-info-text" data-value="info">Información</li>
+                                <li class="custom-option tag-aviso-text" data-value="aviso">Aviso</li>
+                                <li class="custom-option tag-urgente-text" data-value="urgente">Urgente</li>
+                            </ul>
+                        </div>
+
+                        <div class="form-group form-group-spacing last">
+                            <label class="label-bold">Mensaje *</label>
+                            <input type="hidden" name="contenido" id="contenido-oculto">
+                            <div class="editor-wrapper">
+                                <div id="editor-container"></div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary btn-submit-modern">Publicar Anuncio</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        /* ========================================== */
+        /* -------- REFERENCIAS PRINCIPALES --------- */
+        /* ========================================== */
+
+        const fabOverlay = document.getElementById('fab-overlay');
+        const modalLeer = document.getElementById('modal-leer-anuncio');
+        const modalCrear = document.getElementById('modal-nuevo-anuncio');
+        const modalConfirmar = document.getElementById('modal-confirmar-borrado');
+        const messagesContainer = document.getElementById('messages-container');
+        const bulkActionBar = document.getElementById('bulk-action-bar');
+        const checkboxes = document.querySelectorAll('.msg-checkbox');
+
+        /* ========================================== */
+        /* ----------- MODO SELECCIÓN --------------- */
+        /* ========================================== */
+
+        const btnToggleSelect = document.getElementById('btn-toggle-select');
+
+        function cancelarSeleccion() {
+            messagesContainer.classList.remove('selection-mode');
+            btnToggleSelect.innerText = "Seleccionar";
+            bulkActionBar.classList.remove('active');
+
+            document.querySelectorAll('.msg-checkbox').forEach(cb => {
+                cb.checked = false;
+            });
+
+            const fabContainer = document.querySelector('.fab-container');
+            if(fabContainer) fabContainer.classList.remove('oculto');
+        }
+
+        if(btnToggleSelect) {
+            btnToggleSelect.addEventListener('click', () => {
+                const isSelecting = messagesContainer.classList.contains('selection-mode');
+
+                if (!isSelecting) {
+                    document.querySelectorAll('.msg-checkbox').forEach(cb => cb.checked = false);
+
+                    messagesContainer.classList.add('selection-mode');
+                    btnToggleSelect.innerText = "Cancelar";
+                    bulkActionBar.classList.add('active');
+
+                    const fabContainer = document.querySelector('.fab-container');
+                    if(fabContainer) fabContainer.classList.add('oculto');
+
+                    history.pushState({ modo: 'seleccion' }, '', '#seleccion');
+                } else {
+                    if (window.location.hash === '#seleccion') {
+                        history.back();
+                    } else {
+                        cancelarSeleccion();
+                    }
+                }
+            });
+        }
+
+        /* ========================================== */
+        /* --------- PULSACIÓN LARGA MÓVIL ---------- */
+        /* ========================================== */
+
+        let pressTimer;
+        const announcementCards = document.querySelectorAll('.announcement-card');
+
+        announcementCards.forEach(card => {
+            const startPress = (e) => {
+                if (messagesContainer.classList.contains('selection-mode')) return;
+
+                pressTimer = setTimeout(() => {
+                    btnToggleSelect.click();
+
+                    const cb = card.querySelector('.msg-checkbox');
+                    if (cb) cb.checked = true;
+
+                    if (window.navigator.vibrate) window.navigator.vibrate(50);
+                }, 500);
+            };
+
+            const cancelPress = () => {
+                clearTimeout(pressTimer);
+            };
+
+            card.addEventListener('touchstart', startPress, {passive: true});
+            card.addEventListener('touchend', cancelPress);
+            card.addEventListener('touchmove', cancelPress);
+
+            card.addEventListener('mousedown', startPress);
+            card.addEventListener('mouseup', cancelPress);
+            card.addEventListener('mouseleave', cancelPress);
+        });
+
+        /* ========================================== */
+        /* ----------- LECTURA DE MENSAJES ---------- */
+        /* ========================================== */
+
+        const openMsgBtns = document.querySelectorAll('.open-msg-btn');
+
+        openMsgBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (messagesContainer.classList.contains('selection-mode')) {
+                    const cb = btn.closest('.announcement-card').querySelector('.msg-checkbox');
+                    cb.checked = !cb.checked;
+                    return;
+                }
+
+                const card = btn.closest('.announcement-card');
+
+                const msgId = card.querySelector('.msg-checkbox').value;
+                modalLeer.setAttribute('data-current-read-id', msgId);
+
+                const title = card.querySelector('.msg-title').innerText;
+                const date = card.querySelector('.msg-date').innerText;
+                const priority = card.querySelector('.msg-priority').innerText;
+                const contentHTML = card.querySelector('.msg-full-content').innerHTML;
+
+                document.getElementById('view-title').innerText = title;
+                document.getElementById('view-date').innerText = date;
+                document.getElementById('view-content').innerHTML = contentHTML;
+
+                const tag = document.getElementById('view-tag');
+                tag.innerText = priority.toUpperCase();
+                tag.className = 'announcement-tag tag-' + priority;
+
+                document.body.classList.add('modal-detail-active');
+
+                history.pushState({ modal: 'abierto' }, '', '#mensaje');
+
+                if(modalLeer) modalLeer.classList.add('active');
+                if(fabOverlay) fabOverlay.classList.add('active');
+
+                if (card.classList.contains('unread')) {
+                    card.classList.remove('unread');
+
+                    const contadorElement = document.getElementById('contador-mensajes');
+                    let currentCount = parseInt(contadorElement.getAttribute('data-count')) || 0;
+
+                    if (currentCount > 0) {
+                        currentCount--;
+                        contadorElement.setAttribute('data-count', currentCount);
+                        contadorElement.innerText = currentCount === 1 ? "1 mensaje sin leer" : currentCount + " mensajes sin leer";
+                    }
+
+                    const msgId = card.querySelector('.msg-checkbox').value;
+                    fetch('/api/mensajes/bulk_action', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'read', ids: [parseInt(msgId)] })
+                    });
+                }
+            });
+        });
+
+        /* ========================================== */
+        /* -------- CREACIÓN Y EDICIÓN DE ANUNCIOS -- */
+        /* ========================================== */
+
+        const formAnuncio = document.querySelector('form[action^="/api/add_anuncio"], form[action^="/api/update_anuncio"]');
+        const hiddenInput = document.getElementById('prioridad-input');
+        const triggerText = document.querySelector('#prioridad-trigger .trigger-text');
+        const editorContainer = document.querySelector('#editor-container .ql-editor');
+        const titleModalMsg = document.querySelector('.title-create-msg');
+        const btnSubmitMsg = document.querySelector('.btn-submit-modern');
+
+        const fabMainAnuncio = document.getElementById('fab-main-anuncio');
+
+        if (fabMainAnuncio) {
+            fabMainAnuncio.addEventListener('click', () => {
+                formAnuncio.action = '/api/add_anuncio';
+                formAnuncio.reset();
+
+                hiddenInput.value = 'info';
+                triggerText.textContent = 'Información';
+                triggerText.className = 'trigger-text tag-info-text';
+
+                if (editorContainer) editorContainer.innerHTML = '';
+
+                titleModalMsg.innerText = "Nuevo Anuncio";
+                btnSubmitMsg.innerText = "Publicar Anuncio";
+
+                history.pushState({ modal: 'abierto' }, '', '#nuevo-anuncio');
+
+                if(modalCrear) modalCrear.classList.add('active');
+                if(fabOverlay) fabOverlay.classList.add('active');
+            });
+        }
+
+        const btnEditSingleMsg = document.getElementById('btn-edit-single-msg');
+
+        if (btnEditSingleMsg) {
+            btnEditSingleMsg.addEventListener('click', () => {
+                const currentId = modalLeer.getAttribute('data-current-read-id');
+                if (!currentId) return;
+
+                const currentTitle = document.getElementById('view-title').innerText;
+                const currentContentHTML = document.getElementById('view-content').innerHTML;
+
+                const tagElement = document.getElementById('view-tag');
+                let currentPriority = 'info';
+
+                if (tagElement.classList.contains('tag-urgente')) currentPriority = 'urgente';
+                if (tagElement.classList.contains('tag-aviso')) currentPriority = 'aviso';
+
+                if (quill) {
+                    quill.root.innerHTML = currentContentHTML;
+                }
+
+                const formActual = document.getElementById('form-gestion-anuncio');
+                formActual.action = `/api/update_anuncio/${currentId}`;
+                formActual.querySelector('input[name="titulo"]').value = currentTitle;
+
+                hiddenInput.value = currentPriority;
+
+                if (currentPriority === 'info') {
+                    triggerText.textContent = 'Información';
+                    triggerText.className = 'trigger-text tag-info-text';
+                } else if (currentPriority === 'aviso') {
+                    triggerText.textContent = 'Aviso';
+                    triggerText.className = 'trigger-text tag-aviso-text';
+                } else if (currentPriority === 'urgente') {
+                    triggerText.textContent = 'Urgente';
+                    triggerText.className = 'trigger-text tag-urgente-text';
+                }
+
+                titleModalMsg.innerText = "Editar Anuncio";
+                btnSubmitMsg.innerText = "Guardar Cambios";
+
+                modalCrear.classList.add('active');
+
+                history.pushState({ modal: 'editar_anuncio' }, '', '#editar-anuncio');
+            });
+        }
+
+        /* ========================================== */
+        /* ------- BORRADO DE UN SOLO MENSAJE ------- */
+        /* ========================================== */
+
+        const btnDeleteSingleMsg = document.getElementById('btn-delete-single-msg');
+
+        if(btnDeleteSingleMsg) {
+            btnDeleteSingleMsg.addEventListener('click', () => {
+                const currentId = modalLeer.getAttribute('data-current-read-id');
+
+                if (currentId) {
+                    idsParaBorrar = [parseInt(currentId)];
+
+                    const textoConfirmacion = document.getElementById('texto-confirmacion-borrado');
+
+                    if(textoConfirmacion) {
+                        textoConfirmacion.innerText = "¿Estás seguro de que quieres borrar este mensaje? Esta acción no se puede deshacer.";
+                    }
+
+                    history.pushState({ modal: 'confirmar_borrado' }, '', '#borrar');
+
+                    if(modalConfirmar) modalConfirmar.classList.add('active');
+                }
+            });
+        }
+
+        /* ========================================== */
+        /* ----------- CIERRE DE MODALES ------------ */
+        /* ========================================== */
+
+        const closeModals = () => {
+            if (window.location.hash) {
+                history.back();
+            } else {
+                if(modalLeer) modalLeer.classList.remove('active');
+                if(modalCrear) modalCrear.classList.remove('active');
+                if(fabOverlay) fabOverlay.classList.remove('active');
+
+                document.body.classList.remove('modal-detail-active');
+                modalLeer.removeAttribute('data-current-read-id');
+            }
+        };
+
+        /* ========================================== */
+        /* ----------- HISTORIAL NATIVO APP --------- */
+        /* ========================================== */
+
+        history.pushState({ base: 'anuncios' }, "", window.location.href);
+
+        window.addEventListener('popstate', (e) => {
+            let algoEstabaAbierto = false;
+
+            if (modalConfirmar && modalConfirmar.classList.contains('active')) {
+                modalConfirmar.classList.remove('active');
+
+                if (!modalLeer.classList.contains('active')) {
+                    if(fabOverlay) fabOverlay.classList.remove('active');
+                }
+
+                algoEstabaAbierto = true;
+            }
+            else if (modalCrear && modalCrear.classList.contains('active')) {
+                modalCrear.classList.remove('active');
+
+                if (!modalLeer.classList.contains('active')) {
+                    if(fabOverlay) fabOverlay.classList.remove('active');
+                }
+
+                algoEstabaAbierto = true;
+            }
+            else if (modalLeer && modalLeer.classList.contains('active')) {
+                modalLeer.classList.remove('active');
+
+                if(fabOverlay) fabOverlay.classList.remove('active');
+
+                document.body.classList.remove('modal-detail-active');
+                modalLeer.removeAttribute('data-current-read-id');
+
+                algoEstabaAbierto = true;
+            }
+            else if (messagesContainer && messagesContainer.classList.contains('selection-mode')) {
+                cancelarSeleccion();
+                algoEstabaAbierto = true;
+            }
+
+            if (!algoEstabaAbierto) {
+                window.location.replace("{{ url_for('dashboard') }}");
+            }
+        });
+
+        document.getElementById('close-leer-btn')?.addEventListener('click', closeModals);
+        document.getElementById('close-crear-btn')?.addEventListener('click', closeModals);
+
+        window.addEventListener('click', (e) => {
+            if (e.target.id === 'modal-leer-anuncio' || e.target.id === 'modal-nuevo-anuncio') {
+                closeModals();
+            }
+        });
+
+        /* ========================================== */
+        /* -------- EDITOR DE TEXTO QUILL ----------- */
+        /* ========================================== */
+
+        let quill;
+
+        if (document.getElementById('editor-container')) {
+            quill = new Quill('#editor-container', {
+                theme: 'snow',
+                placeholder: 'Escribe aquí los detalles del anuncio...',
+                modules: {
+                    toolbar: [
+                        ['bold', 'italic', 'underline'],
+                        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                        ['clean']
+                    ]
+                }
+            });
+
+            const formAnuncioGlobal = document.getElementById('form-gestion-anuncio');
+
+            if (formAnuncioGlobal) {
+                formAnuncioGlobal.addEventListener('submit', function(e) {
+                    const html = quill.root.innerHTML;
+
+                    if (quill.getText().trim().length === 0) {
+                        e.preventDefault();
+                        alert('Por favor, escribe un mensaje.');
+                        return;
+                    }
+
+                    document.getElementById('contenido-oculto').value = html;
+                });
+            }
+        }
+
+        /* ========================================== */
+        /* -------- ACCIONES EN BLOQUE -------------- */
+        /* ========================================== */
+
+        const btnMarkRead = document.getElementById('btn-mark-read');
+        const btnMarkUnread = document.getElementById('btn-mark-unread');
+        const btnDeleteMsgs = document.getElementById('btn-delete-msgs');
+
+        const textoConfirmacion = document.getElementById('texto-confirmacion-borrado');
+        const btnCancelarBorrado = document.getElementById('btn-cancelar-borrado');
+        const btnConfirmarBorrado = document.getElementById('btn-confirmar-borrado');
+
+        let idsParaBorrar = [];
+
+        function enviarPeticionAccion(accion, ids) {
+            fetch('/api/mensajes/bulk_action', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: accion, ids: ids })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Hubo un error de conexión al servidor.');
+            });
+        }
+
+        function ejecutarAccionBloque(accion) {
+            const marcados = document.querySelectorAll('.msg-checkbox:checked');
+            const ids = Array.from(marcados).map(cb => parseInt(cb.value));
+
+            if (ids.length === 0) {
+                alert('Selecciona al menos un mensaje.');
+                return;
+            }
+
+            if (accion === 'delete') {
+                idsParaBorrar = ids;
+                textoConfirmacion.innerText = `¿Estás seguro de que quieres borrar ${ids.length} mensaje(s)? Esta acción no se puede deshacer.`;
+
+                history.pushState({ modal: 'confirmar_borrado' }, '', '#borrar');
+
+                if(modalConfirmar) modalConfirmar.classList.add('active');
+                if(fabOverlay) fabOverlay.classList.add('active');
+            } else {
+                enviarPeticionAccion(accion, ids);
+            }
+        }
+
+        if(btnMarkRead) btnMarkRead.addEventListener('click', () => ejecutarAccionBloque('read'));
+        if(btnMarkUnread) btnMarkUnread.addEventListener('click', () => ejecutarAccionBloque('unread'));
+        if(btnDeleteMsgs) btnDeleteMsgs.addEventListener('click', () => ejecutarAccionBloque('delete'));
+
+        if(btnCancelarBorrado) {
+            btnCancelarBorrado.addEventListener('click', () => {
+                if (window.location.hash === '#borrar') {
+                    history.back();
+                } else {
+                    const modalConfirmar = document.getElementById('modal-confirmar-borrado');
+
+                    if(modalConfirmar) modalConfirmar.classList.remove('active');
+                    if(fabOverlay) fabOverlay.classList.remove('active');
+                }
+
+                idsParaBorrar = [];
+            });
+        }
+
+        if(btnConfirmarBorrado) {
+            btnConfirmarBorrado.addEventListener('click', () => {
+                btnConfirmarBorrado.innerText = "Borrando...";
+                enviarPeticionAccion('delete', idsParaBorrar);
+            });
+        }
+
+        /* ========================================== */
+        /* -------- SELECT PERSONALIZADO ------------ */
+        /* ========================================== */
+
+        const selectWrapper = document.querySelector('.custom-select-wrapper');
+
+        if (selectWrapper) {
+            const trigger = document.getElementById('prioridad-trigger');
+            const options = document.querySelectorAll('.custom-option');
+            const hiddenInput = document.getElementById('prioridad-input');
+            const triggerText = trigger.querySelector('.trigger-text');
+
+            trigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                selectWrapper.classList.toggle('open');
+            });
+
+            options.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.stopPropagation();
+
+                    const value = this.getAttribute('data-value');
+                    const text = this.textContent;
+                    const colorClass = Array.from(this.classList).find(c => c.startsWith('tag-'));
+
+                    hiddenInput.value = value;
+
+                    triggerText.textContent = text;
+                    triggerText.className = 'trigger-text ' + colorClass;
+
+                    selectWrapper.classList.remove('open');
+                });
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!selectWrapper.contains(e.target)) {
+                    selectWrapper.classList.remove('open');
+                }
+            });
+        }
+
+        /* ========================================== */
+        /* ---- APERTURA AUTOMÁTICA DESDE DASHBOARD - */
+        /* ========================================== */
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const openId = urlParams.get('open');
+
+        if (openId) {
+            const tarjetaSelect = document.querySelector('.announcement-card[data-id="' + openId + '"] .open-msg-btn');
+
+            if (tarjetaSelect) {
+                tarjetaSelect.click();
+            }
+
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+    });
+</script>
+{% endblock %}

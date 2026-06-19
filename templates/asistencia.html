@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}Atempo - Asistencia{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/asistencia.css') }}">
+{% endblock %}
+
+{% block cabecera %}
+    <header class="top-banner-reducido">
+        <h1 class="page-title">Asistencia</h1>
+        <div class="spacer-banner"></div>
+    </header>
+{% endblock %}
+
+{% block contenido %}
+    <main class="main-body-reducido">
+
+        <div class="checkin-floating-container">
+            <div class="section-content-centered">
+
+                <div class="flat-section checkin-flat">
+                    <div class="checkin-status">
+                        <div class="gps-icon-container" id="gps-icon-anim">
+                            <div class="pulse-ring"></div>
+                            <svg><use href="#icon-gps"></use></svg>
+                        </div>
+                        <div class="checkin-text">
+                            <h3>{{ proximo_evento.titulo if proximo_evento else 'Sin ensayos a la vista' }}</h3>
+                            <p class="gps-msg searching" id="gps-status-msg">
+                                {{ 'Verificando ubicación...' if proximo_evento else 'Descansa por ahora' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <button id="btn-checkin" class="btn-checkin-outline" data-evento-id="{{ proximo_evento.id if proximo_evento else '' }}" {% if not proximo_evento %}disabled{% endif %}>
+                        Confirmar Asistencia
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="asistencia-grey-content">
+            <div class="section-content-centered">
+
+                <div class="summary-grid-cards">
+                    <div class="card metric-card racha-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Tu Racha</span>
+                            <svg class="fire-icon-small {{ 'fuego-encendido' if racha > 0 else 'fuego-apagado' }}">
+                                <use href="#icon-fuego"></use>
+                            </svg>
+                        </div>
+                        <div class="metric-body">
+                            <span class="huge-number">{{ racha }}</span>
+                            <span class="metric-subtitle">Ensayos seguidos</span>
+                        </div>
+                    </div>
+
+                    <div class="card metric-card stats-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Rendimiento</span>
+                            <select class="filter-select-mini" onchange="window.location.href='/asistencia?filtro=' + this.value">
+                                <option value="mes" {% if filtro_actual == 'mes' %}selected{% endif %}>Mes</option>
+                                <option value="ano" {% if filtro_actual == 'ano' %}selected{% endif %}>Año</option>
+                                <option value="concierto" {% if filtro_actual == 'concierto' %}selected{% endif %}>Concierto</option>
+                            </select>
+                        </div>
+
+                        <div class="metric-body donut-body">
+                            <div class="progress-circle" style="--porcentaje: {{ porcentaje }};">
+                                <div class="progress-inner">
+                                    <span class="percentage-text">{{ porcentaje }}%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tabs-flat">
+                    <button id="tab-proximos" class="tab-btn-flat active">Próximos</button>
+                    <button id="tab-historial" class="tab-btn-flat">Historial</button>
+                </div>
+
+                <div id="content-proximos" class="event-list-flat">
+                    {% for evento in eventos_proximos %}
+                        {% set mi_intencion = mis_intenciones.get(evento.id, 'Pendiente') %}
+
+                        <div class="event-row">
+                            <div class="event-list-info">
+                                <div class="event-date-flat">
+                                    <span class="day">{{ evento.fecha_inicio.strftime('%d') }}</span>
+                                    <span class="month">{{ evento.fecha_inicio.strftime('%b')|upper }}</span>
+                                </div>
+                                <div class="event-text">
+                                    <h3>{{ evento.titulo }}</h3>
+                                    <p>{{ evento.lugar }} • {{ evento.fecha_inicio.strftime('%H:%M') }} - {{ evento.fecha_fin.strftime('%H:%M') }}h</p>
+                                </div>
+                            </div>
+
+                            <div class="attendance-actions">
+                                {% if ahora < evento.fecha_inicio %}
+                                    <button class="btn-asistencia btn-rsvp btn-no {% if mi_intencion == 'No voy' %}active{% endif %}" data-id="{{ evento.id }}" data-intencion="No voy">
+                                        <svg><use href="#icon-tick"></use></svg>
+                                    </button>
+                                    <button class="btn-asistencia btn-rsvp btn-si {% if mi_intencion == 'Voy' %}active{% endif %}" data-id="{{ evento.id }}" data-intencion="Voy">
+                                        <svg><use href="#icon-cross"></use></svg>
+                                    </button>
+                                {% else %}
+                                    <span class="status-badge in-progress">En curso<br>(Avisos cerrados)</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="empty-state-list">
+                            <svg><use href="#icon-reloj"></use></svg>
+                            <p>No hay próximos eventos a la vista.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div id="content-historial" class="event-list-flat" style="display: none;">
+                    {% for evento, estado in eventos_historial %}
+                        <div class="event-row">
+                            <div class="event-list-info">
+                                <div class="event-date-flat">
+                                    <span class="day">{{ evento.fecha_inicio.strftime('%d') }}</span>
+                                    <span class="month">{{ evento.fecha_inicio.strftime('%b')|upper }}</span>
+                                </div>
+                                <div class="event-text">
+                                    <h3>{{ evento.titulo }}</h3>
+                                    <p>{{ evento.lugar }} • {{ evento.fecha_inicio.strftime('%H:%M') }} - {{ evento.fecha_fin.strftime('%H:%M') }}h</p>
+                                </div>
+                            </div>
+                            <div class="attendance-actions">
+                                {% if estado == 'PRESENTE' %}
+                                    <span class="status-badge good">Asistido</span>
+                                {% else %}
+                                    <span class="status-badge danger">Falta</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div style="text-align: center; padding: 30px; color: var(--gris-claro);">
+                            <p>Aún no hay historial de asistencia.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+    </main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        /* ========================================== */
+        /* ----------- CAMBIO DE PESTAÑAS ---------- */
+        /* ========================================== */
+
+        const tabProximos = document.getElementById('tab-proximos');
+        const tabHistorial = document.getElementById('tab-historial');
+        const contentProximos = document.getElementById('content-proximos');
+        const contentHistorial = document.getElementById('content-historial');
+
+        if (tabProximos && tabHistorial && contentProximos && contentHistorial) {
+            tabProximos.addEventListener('click', () => {
+                tabProximos.classList.add('active');
+                tabHistorial.classList.remove('active');
+                contentProximos.style.display = 'block';
+                contentHistorial.style.display = 'none';
+            });
+
+            tabHistorial.addEventListener('click', () => {
+                tabHistorial.classList.add('active');
+                tabProximos.classList.remove('active');
+                contentHistorial.style.display = 'block';
+                contentProximos.style.display = 'none';
+            });
+        }
+
+        /* ========================================== */
+        /* --------- AVISO PREVIO DE ASISTENCIA ----- */
+        /* ========================================== */
+
+        const rsvpButtons = document.querySelectorAll('.btn-rsvp');
+
+        rsvpButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const eventoId = this.getAttribute('data-id');
+                const intencion = this.getAttribute('data-intencion');
+
+                const parentDiv = this.closest('.attendance-actions');
+                parentDiv.querySelectorAll('.btn-rsvp').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                fetch('/api/aviso_asistencia', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ evento_id: eventoId, intencion: intencion })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if(!data.success) {
+                        alert("Error: " + data.mensaje);
+                        this.classList.remove('active');
+                    }
+                })
+                .catch(error => {
+                    alert("Error de conexión al guardar tu aviso.");
+                    this.classList.remove('active');
+                });
+            });
+        });
+
+        /* ========================================== */
+        /* ----------- LOCALIZACIÓN GPS ------------- */
+        /* ========================================== */
+
+        const btnCheckin = document.getElementById('btn-checkin');
+        const statusMsg = document.getElementById('gps-status-msg');
+        const gpsAnim = document.getElementById('gps-icon-anim');
+
+        const eventoId = btnCheckin ? btnCheckin.getAttribute('data-evento-id') : null;
+
+        if (!eventoId) {
+            if(gpsAnim) gpsAnim.querySelector('.pulse-ring').style.display = 'none';
+            return;
+        }
+
+        iniciarLocalizacion();
+
+        function iniciarLocalizacion() {
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    ubicacionEncontrada,
+                    errorUbicacion,
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                );
+            } else {
+                statusMsg.innerText = "Tu navegador no soporta GPS.";
+                statusMsg.className = "gps-msg danger";
+            }
+        }
+
+        /* ========================================== */
+        /* ----------- CHECK-IN POR UBICACIÓN ------- */
+        /* ========================================== */
+
+        function ubicacionEncontrada(posicion) {
+            const lat = posicion.coords.latitude;
+            const lng = posicion.coords.longitude;
+
+            statusMsg.innerText = "Ubicación obtenida. Listo para fichar.";
+            statusMsg.className = "gps-msg good";
+
+            btnCheckin.removeAttribute('disabled');
+            btnCheckin.classList.add('ready');
+
+            btnCheckin.onclick = function() {
+                if (btnCheckin.innerText === "Reintentar") {
+                    window.location.reload();
+                    return;
+                }
+
+                btnCheckin.innerText = "Comprobando...";
+                btnCheckin.setAttribute('disabled', 'true');
+
+                fetch('/api/fichar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ evento_id: eventoId, lat: lat, lng: lng })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if(data.success) {
+                        statusMsg.innerText = "¡Asistencia confirmada con éxito!";
+                        btnCheckin.innerText = "Asistencia Registrada";
+
+                        btnCheckin.classList.remove('ready');
+                        btnCheckin.classList.add('success');
+
+                        if(gpsAnim) gpsAnim.querySelector('.pulse-ring').style.display = 'none';
+                        setTimeout(() => window.location.reload(), 2000);
+                    } else {
+                        statusMsg.innerText = "Error: " + data.mensaje;
+                        statusMsg.className = "gps-msg danger";
+
+                        btnCheckin.innerText = "Reintentar";
+                        btnCheckin.removeAttribute('disabled');
+                    }
+                })
+                .catch(error => {
+                    statusMsg.innerText = "Error de conexión con el servidor.";
+
+                    btnCheckin.innerText = "Reintentar";
+                    btnCheckin.removeAttribute('disabled');
+                });
+            };
+        }
+
+        /* ========================================== */
+        /* ----------- ERRORES DE LOCALIZACIÓN ------ */
+        /* ========================================== */
+
+        function errorUbicacion(error) {
+            if(gpsAnim) gpsAnim.querySelector('.pulse-ring').style.display = 'none';
+
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    statusMsg.innerText = "Debes permitir el acceso a tu ubicación.";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    statusMsg.innerText = "Ubicación no disponible.";
+                    break;
+                case error.TIMEOUT:
+                    statusMsg.innerText = "Se acabó el tiempo.";
+                    break;
+                default:
+                    statusMsg.innerText = "Error desconocido.";
+                    break;
+            }
+
+            statusMsg.className = "gps-msg danger";
+        }
+    });
+
+    /* ========================================== */
+    /* -------- NAVEGACIÓN NATIVA A DASHBOARD --- */
+    /* ========================================== */
+
+    history.pushState({ pagina: 'asistencia' }, "", window.location.href);
+
+    window.addEventListener('popstate', (e) => {
+        window.location.replace("{{ url_for('dashboard') }}");
+    });
+</script>
+{% endblock %}

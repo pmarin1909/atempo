@@ -1,0 +1,34 @@
+{% extends "base_publico.html" %}
+
+{% block title %}Atempo - Cargando{% endblock %}
+
+{% block theme_color %}#009688{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+{% endblock %}
+
+{% block body_class %}splash-body{% endblock %}
+
+{% block contenido %}
+    <div class="splash-container"> 
+        <div class="logo-circle"> 
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Atempo Logo" class="logo-img">
+        </div>
+        <h1 class="brand-name">Atempo</h1> 
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        /* ========================================== */
+        /* -------- REDIRECCIÓN TRAS CARGA ---------- */
+        /* ========================================== */
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                window.location.href = "{{ url_for('login') }}";
+            }, 800);
+        });
+    </script>
+{% endblock %}

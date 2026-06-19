@@ -1,0 +1,422 @@
+.section-content-centered {
+    width: 90%;
+    max-width: 1000px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.section-content-centered .card {
+    width: 100%; 
+    box-sizing: border-box;
+    position: static !important;
+    transform: none !important;
+    left: auto !important;
+    margin: 0;
+}
+
+.dashboard-section {
+    width: 100%;
+    position: static;
+    left: auto;
+    transform: none;
+    margin-bottom: 3vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.section-header {
+    width: 90%;    
+    max-width: 1000px; 
+    margin: 0 auto 0.8vh auto;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between; 
+    align-items: baseline;          
+}
+
+.section-title {
+    font-size: clamp(0.9rem, 3.3vw, 1.3rem);
+    color: #333;
+    font-weight: 700;
+    margin: 0;
+}
+
+.section-link {
+    font-size: clamp(0.75rem, 2vw, 0.9rem);
+    color: var(--gris-brillante); 
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;                       
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.section-link:hover {
+    color: var(--color-principal); 
+}
+
+.section-link svg {
+    width: clamp(14px, 3vw, 18px);
+    height: clamp(14px, 3vw, 18px);
+    margin-top: 2px;
+}
+
+/* ========================================== */
+/* --------- TARJETAS DE EVENTO -----------  */
+/* ========================================== */
+
+.horizontal-scroll {
+    display: flex;
+    flex-direction: row;
+    gap: 15px; 
+    overflow-x: auto; 
+    align-items: stretch;
+    padding-left: calc((100% - min(90%, 1000px)) / 2);
+    padding-right: 0;
+    padding-bottom: 10px;         
+    scroll-snap-type: x mandatory; 
+    scroll-behavior: smooth;
+    -ms-overflow-style: none;    
+    scrollbar-width: none;       
+}
+
+.event-card,
+.announcement-card,
+.view-all-card {
+    flex-shrink: 0;
+    scroll-snap-align: center; 
+}
+
+.horizontal-scroll::-webkit-scrollbar { display: none; }
+
+.horizontal-scroll::after {
+    content: "";
+    padding-right: calc((100% - min(90%, 1000px)) / 2);
+    flex-shrink: 0;
+}
+
+.horizontal-scroll .view-all-card {
+    align-self: stretch;        
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.event-card {
+    min-width: clamp(190px, 55vw, 260px); 
+    max-width: 280px;
+    min-height: 85px;
+    flex-shrink: 0; 
+    scroll-snap-align: center; 
+    background-color: #ffffff;
+    border-radius: 16px;
+    padding: clamp(10px, 2.5vw, 16px);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    text-decoration: none; 
+}
+
+.event-date {
+    background-color: var(--color-principal);
+    color: white;
+    min-width: clamp(42px, 11vw, 55px);
+    height: clamp(45px, 12vw, 60px);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 8px rgba(0, 150, 136, 0.2);
+}
+
+.event-date .day {
+    font-size: clamp(1rem, 3.5vw, 1.4rem);
+    font-weight: 800; line-height: 1;
+}
+.event-date .month {
+    font-size: clamp(0.6rem, 2vw, 0.75rem);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.event-details { display: flex; flex-direction: column; justify-content: center; }
+.event-details h3 {
+    font-size: clamp(0.85rem, 2.5vw, 1.05rem); 
+    color: #333;
+    margin: 0 0 5px 0;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    max-width: clamp(110px, 35vw, 180px); 
+}
+.event-details p {
+    font-size: clamp(0.7rem, 2vw, 0.85rem); 
+    color: #777; 
+    margin: 0; 
+}
+
+.view-all-card {
+    min-width: 110px; 
+    flex-shrink: 0; 
+    min-height: 85px; 
+    height: 100%;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: transparent; 
+    border: 2px dashed #ccc; 
+    border-radius: 16px; 
+    text-decoration: none; 
+    color: #666; 
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+    padding: 10px;
+}
+.view-all-card:active { background-color: #f0f0f0; }
+
+.arrow-circle {
+    width: clamp(30px, 8vw, 36px); height: clamp(30px, 8vw, 36px);
+    background-color: #eee; 
+    border-radius: 50%;
+    display: flex; justify-content: center; align-items: center; 
+    margin-bottom: 5px; 
+    color: var(--color-principal);
+}
+.arrow-circle svg { width: 20px; height: 20px; }
+.view-all-card span { font-size: clamp(0.7rem, 2vw, 0.8rem); font-weight: 600; }
+
+
+/* ========================================== */
+/* --- TARJETA DE ASISTENCIA (Donut Chart)--- */
+/* ========================================== */
+.attendance-card {
+    width: 100%; 
+    background-color: #ffffff; 
+    border-radius: 16px; 
+    padding: clamp(12px, 2.8vw, 16px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04); 
+    box-sizing: border-box; 
+}
+
+.attendance-content { 
+    display: flex; flex-direction: row; align-items: center; 
+    gap: clamp(20px, 4vw, 60px); 
+    margin-top: 8px; 
+}
+
+.progress-circle {
+    width: clamp(65px, 17vw, 90px); height: clamp(65px, 17vw, 90px); 
+    border-radius: 50%;
+    background: conic-gradient(var(--color-principal) calc(var(--porcentaje) * 1%), #f0f0f0 0);
+    display: flex; justify-content: center; align-items: center; 
+    flex-shrink: 0; 
+}
+
+.progress-inner {
+    width: clamp(50px, 12vw,  70px); height: clamp(50px, 12vw, 70px); 
+    background-color: #ffffff; 
+    border-radius: 50%; 
+    display: flex; justify-content: center; align-items: center; 
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); 
+}
+
+.percentage-text { font-size: clamp(1rem, 3vw, 1.4rem); font-weight: 800; color: var(--color-principal); }
+.attendance-text { display: flex; flex-direction: column; }
+.status-msg { font-size: clamp(0.7rem, 2.1vw, 0.85rem); line-height: 1.4; color: #555; margin: 0; }
+.status-msg.good strong { color: #2ecc71; }
+.status-msg.warning strong { color: var(--color-principal); }
+.status-msg.danger strong { color: #e74c3c; }
+
+/* ========================================== */
+/* --------------- ANUNCIOS ----------------  */
+/* ========================================== */
+
+.announcement-card {
+    width: 250px !important; 
+    min-height: 95px !important;
+    height: auto !important;
+    background: #ffffff; 
+    border-radius: 16px !important; 
+    padding: 14px 16px !important;
+    display: flex !important; 
+    flex-direction: column !important; 
+    justify-content: center !important; 
+    gap: 10px !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04) !important;
+    border: none !important;
+    border-left: 4px solid #eee !important; 
+    flex-shrink: 0 !important; 
+    box-sizing: border-box !important;
+    scroll-snap-align: center;
+}
+
+.announcement-card.aviso { border-left-color: #f39c12 !important; }
+.announcement-card.info  { border-left-color: var(--color-principal) !important; }
+.announcement-card.urgente { border-left-color: #e74c3c !important; }
+
+.announcement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+}
+
+.announcement-header h3.msg-title {
+    font-size: clamp(0.9rem, 2.5vw, 1.05rem) !important;
+    margin: 0 !important;
+    color: #333 !important;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* Puntos suspensivos si el título es largo */
+    flex: 1;
+}
+
+.announcement-header .announcement-date {
+    font-size: 0.75rem !important;
+    color: #999 !important;
+    font-weight: 500;
+    flex-shrink: 0;
+}
+
+.announcement-body {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    overflow: hidden;
+}
+
+.announcement-body .announcement-tag {
+    font-size: 0.6rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: #f4f6f9; /* Gris clarito */
+    color: #555;
+    flex-shrink: 0;
+    letter-spacing: 0.5px;
+}
+
+.announcement-body .msg-excerpt {
+    font-size: 0.8rem !important;
+    color: #777 !important;
+    margin: 0 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+}
+/* ========================================== */
+/* --------------- UTILIDADES --------------  */
+/* ========================================== */
+.section-padding { 
+    padding: 0 5vw;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    width: 100%;
+    margin-top: 5px;
+}
+
+.tool-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 10px;
+    border-radius: 20px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    min-height: 110px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); 
+}
+.tool-card.metronomo-bg { background-color: var(--color-header); }
+.tool-card.afinador-bg { background-color: var(--color-principal); }
+
+.tool-icon-circle {
+    width: 44px; height: 44px; 
+    background-color: rgba(255, 255, 255, 0.25); 
+    border-radius: 50%;
+    display: flex; justify-content: center; align-items: center; 
+    margin-bottom: 10px; 
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.tool-icon-circle svg { width: 22px; height: 22px; }
+.tool-card span { 
+    font-size: 0.9rem; font-weight: 700; 
+    color: #ffffff; 
+    letter-spacing: 0.3px; 
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1); 
+}
+.tool-card:active { transform: scale(0.96); filter: brightness(1.1); }
+.tool-card svg { stroke: #ffffff; width: 24px; height: 24px; }
+
+/* ========================================== */
+/* -------- ESTADOS VACÍOS (EMPTY STATES) --- */
+/* ========================================== */
+
+.event-card-empty {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 200px;
+}
+.event-card-empty p {
+    color: var(--gris-claro);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.announcement-card-empty {
+    justify-content: center;
+    opacity: 0.6;
+}
+.announcement-card-empty p {
+    margin: 0;
+    font-size: 0.9rem;
+    text-align: center;
+    width: 100%;
+}
+
+.open-msg-btn {
+    cursor: pointer;
+}
+
+/* ======================================================= */
+/*  MEDIA QUERIES ESPECÍFICAS DEL CONTENIDO DEL DASHBOARD  */
+/* ======================================================= */
+@media (min-width: 768px) {
+    .dashboard-section { width: 100%; left: auto; transform: none; }
+
+    .section-header, .section-content-centered { width: 90%; }
+
+    .horizontal-scroll { padding-left: calc((100% - min(90%, 1000px)) / 2); }
+    
+    .horizontal-scroll::after { padding-right: calc((100% - min(90%, 1000px)) / 2); }
+}
+
+@media (min-width: 1460px) {
+    .horizontal-scroll {
+        width: calc(90% + 40px); 
+        max-width: 1040px; 
+        margin: 0 auto; 
+        padding-left: 20px; 
+        padding-right: 20px; 
+        padding-bottom: 15px; 
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%);
+    }
+    .horizontal-scroll::after { content: none; }
+}

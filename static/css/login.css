@@ -1,0 +1,193 @@
+/* ========================================== */
+/* ---------------- LOGIN ------------------- */
+/* ========================================== */
+
+.login-body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 5vh 0;
+}
+
+.login-container {
+    width: 92%;
+    max-width: 450px;
+    height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* ========================================== */
+/* ----------- CABECERA DE MARCA ------------ */
+/* ========================================== */
+
+.brand-header {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 5vh;
+    text-align: center;
+}
+
+.logo-circle-small {
+    width: 35vw;
+    height: 35vw;
+    max-width: 110px;
+    max-height: 110px;
+    background-color: var(--bg-circulo);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    margin-bottom: 0;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.brand-name-small {
+    width: 140px;
+    color: var(--color-principal);
+    font-size: clamp(1.2rem, 5vw, 1.6rem);
+    font-weight: bold;
+    margin-top: -35px auto 0 auto;;
+}
+
+.logo-img-small {
+    width: 75%;
+    height: auto;
+}
+
+/* ========================================== */
+/* ---------------- FORMULARIO -------------- */
+/* ========================================== */
+
+.login-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: clamp(30px, 8vh, 50px);
+    margin-bottom: auto;
+}
+
+.input-group {
+    position: relative;
+    display: flex;
+    width: 90%;
+    margin-bottom: 3vh;
+    align-items: center;
+    flex-direction: column;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 0.5rem 50px 0.5rem 20px;
+    border: 1px solid #ddd;
+    border-radius: 50px;
+    font-size: clamp(0.6rem, 3vw, 0.8rem);
+    outline: none;
+    background-color: #ffffff;
+    transition: border-color 0.3s;
+}
+
+.toggle-icon-img {
+    position: absolute;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(18px, 5vw, 22px);
+    max-width: 24px;
+    min-width: 18px;
+    cursor: pointer;
+    opacity: 0.5;
+}
+
+.btn-submit {
+    width: 60%;
+    padding: 0.7rem 1rem;
+    background-color: var(--color-principal);
+    color: white;
+    border: none;
+    border-radius: 40px;
+    font-weight: bold;
+    font-size: clamp(0.6rem, 3.5vw, 0.8rem);
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    margin-top: clamp(20px, 4vh, 40px);
+    margin-bottom: 2vh;
+}
+
+.btn-submit:hover {
+    background-color: var(--color-principal-dark);
+    cursor: pointer;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-submit:active {
+    transform: scale(0.96);
+    background-color: var(--color-principal-dark);
+}
+
+/* ========================================== */
+/* --------- MENSAJE DE ERROR LOGIN --------- */
+/* ========================================== */
+
+.error-wrapper {
+    width: 100%;
+    min-height: 45px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 90%;
+    background-color: rgba(231, 76, 60, 0.08);
+    color: #e74c3c;
+    border: 1px solid rgba(231, 76, 60, 0.2);
+    padding: 12px 15px;
+    border-radius: 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-sizing: border-box;
+    animation: shakeError 0.4s ease-in-out;
+}
+
+.error-message svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* ========================================== */
+/* --------------- ANIMACIONES -------------- */
+/* ========================================== */
+
+@keyframes shakeError {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-6px);
+    }
+
+    50% {
+        transform: translateX(6px);
+    }
+
+    75% {
+        transform: translateX(-6px);
+    }
+}

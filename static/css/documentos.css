@@ -1,0 +1,198 @@
+/* ========================================== */
+/* -------- CONTENEDOR PRINCIPAL ------------ */
+/* ========================================== */
+.docs-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 30px 5px 100px 5px;
+    flex: 1;
+}
+
+/* ========================================== */
+/* -------- BUSCADOR (Igual a Partituras) --- */
+/* ========================================== */
+.search-bar {
+    background-color: #ffffff;
+    border-radius: 16px; 
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0,0,0,0.04);
+    transition: all 0.3s ease;
+}
+
+/* Efecto de foco igual que en partituras */
+.search-bar:focus-within {
+    box-shadow: 0 6px 20px rgba(0, 150, 136, 0.15);
+    border-color: rgba(0, 150, 136, 0.3);
+    transform: translateY(-1px);
+}
+
+.search-bar svg {
+    width: 20px; height: 20px;
+    color: #95a5a6;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.search-bar:focus-within svg { color: var(--color-principal); }
+
+.search-bar input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.95rem;
+    color: var(--azul-noche);
+    font-family: inherit;
+}
+.search-bar input::placeholder { color: #bdc3c7; }
+
+/* ========================================== */
+/* -------- PÍLDORAS / ETIQUETAS ------------ */
+/* ========================================== */
+.filter-tags {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    overflow-x: auto; 
+    padding-bottom: 5px; 
+    scrollbar-width: none; 
+}
+
+.filter-tags::-webkit-scrollbar { display: none; }
+
+.filter-btn {
+    background-color: #f4f7f9;
+    color: #7f8c8d;
+    border: 1px solid transparent;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap; 
+    transition: all 0.2s ease;
+}
+
+.filter-btn:hover { background-color: #e0e6ea; color: var(--azul-noche); }
+.filter-btn:active { transform: scale(0.95); }
+
+.filter-btn.active {
+    background-color: var(--color-principal);
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 150, 136, 0.3);
+}
+
+/* ========================================== */
+/* -------- LISTADO DE DOCUMENTOS ----------- */
+/* ========================================== */
+.docs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.doc-card {
+    background-color: #ffffff;
+    border-radius: 18px; 
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px; 
+    border: 1px solid rgba(0,0,0,0.04);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.doc-card:active {
+    transform: scale(0.98);
+    background-color: #f9f9f9;
+}
+
+.doc-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    border-color: rgba(0, 150, 136, 0.2);
+}
+
+/* ========================================== */
+/* -------- ELEMENTOS DE LA TARJETA --------- */
+/* ========================================== */
+
+.doc-icon {
+    width: 42px; height: 42px; 
+    border-radius: 12px;
+    display: flex; justify-content: center; align-items: center;
+    flex-shrink: 0;
+}
+
+.pdf-bg { background-color: rgba(231, 76, 60, 0.1); color: #e74c3c; }
+.doc-bg { background-color: rgba(52, 152, 219, 0.1); color: #3498db; }
+
+.icon-text { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.5px; }
+
+.doc-info {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px; 
+    overflow: hidden;
+    min-width: 0;
+}
+
+.doc-info h3 {
+    margin: 0; font-size: 0.95rem; font-weight: 700;
+    color: var(--azul-noche);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.doc-meta {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    font-size: 0.75rem; color: #95a5a6; font-weight: 500;
+}
+
+.doc-tag {
+    background-color: #f4f7f9; color: #7f8c8d;
+    padding: 2px 8px; border-radius: 6px;
+    font-weight: 700; font-size: 0.7rem; text-transform: uppercase;
+}
+
+.doc-dot { color: #bdc3c7; font-size: 1rem; line-height: 0.5; }
+
+.doc-download-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; justify-content: center; align-items: center;
+    background-color: #f4f7f9; 
+    color: var(--azul-noche); 
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+}
+
+.doc-download-btn:hover {
+    background-color: #e0e6eb;
+}
+
+.doc-download-btn svg { width: 18px; height: 18px; }
+
+/* ========================================== */
+/* -------- ANIMACIONES Y RESPONSIVE -------- */
+/* ========================================== */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+
+@media (min-width: 1024px) {
+    .docs-container { padding: 30px 10%; max-width: none; }
+    .docs-list { max-width: 1100px; }
+}

@@ -1,0 +1,42 @@
+# Entorno virtual
+env-flask/
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Base de datos local
+*.db
+*.sqlite
+*.sqlite3
+unionmusical.db
+
+# Credenciales y secretos
+credentials.json
+.env
+.env.*
+*.pem
+*.key
+
+# Subidas de usuarios
+static/uploads/
+uploads/
+
+# Configuración local del editor/SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Caché y tests
+.pytest_cache/
+.coverage
+htmlcov/

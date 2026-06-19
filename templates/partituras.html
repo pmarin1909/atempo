@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block title %}Atempo - Partituras{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/partituras.css') }}">
+{% endblock %}
+
+{% block cabecera %}
+    <header class="top-banner-reducido">
+        <h1 class="page-title">Partituras</h1>
+        <div class="spacer-banner"></div>
+    </header>
+{% endblock %}
+
+{% block contenido %}
+<main class="main-body-reducido">
+    <div class="section-content-centered">
+        <div class="partituras-container">
+            
+            <svg style="display: none;">
+                <symbol id="icon-carpeta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </symbol>
+            </svg>
+
+            <div class="search-section">
+                <div class="search-bar">
+                    <svg><use href="#icon-lupa"></use></svg> 
+                    <input type="text" placeholder="Buscar en todo el archivo..." id="searchInput">
+                </div>
+            </div>
+
+            <div class="nav-header" id="navHeader" style="display: none;">
+                <button id="btnVolver" class="btn-volver">
+                    <svg><use href="#icon-flecha-izquierda"></use></svg> Volver
+                </button>
+                <h2 id="tituloCarpeta" class="titulo-carpeta">Carpeta</h2>
+            </div>
+
+            <div id="exploradorContenido" class="explorer-main-container"></div>
+
+        </div>
+    </div>
+
+    <div id="pdfModal" class="pdf-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Nombre de la partitura</h3>
+                <button id="closeModal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <iframe id="pdfFrame" src="" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+</main>
+
+{% endblock %}
+
+{% block extra_js %}
+<script id="drive-data" type="application/json">
+    {{ drive | tojson | safe }}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        /* ========================================== */
+        /* -------- DATOS Y REFERENCIAS BASE -------- */
+        /* ========================================== */
+
+        const dataElement = document.getElementById('drive-data').textContent;
+        const driveData = JSON.parse(dataElement);
+        const rootId = driveData.root_id;
+
+        const explorer = document.getElementById('exploradorContenido');
+        const searchInput = document.getElementById('searchInput');
+        const navHeader = document.getElementById('navHeader');
+        const tituloCarpeta = document.getElementById('tituloCarpeta');
+        const btnVolver = document.getElementById('btnVolver');
+
+        const modal = document.getElementById('pdfModal');
+        const pdfFrame = document.getElementById('pdfFrame');
+        const modalTitle = document.getElementById('modalTitle');
+        const closeModal = document.getElementById('closeModal');
+
+        let currentFolderId = rootId;
+        let navigationStack = [];
+
+        /* ========================================== */
+        /* -------- HISTORIAL INICIAL --------------- */
+        /* ========================================== */
+
+        history.pushState({ base: 'partituras' }, "", window.location.href);
+
+        /* ========================================== */
+        /* -------- RENDERIZADO DEL EXPLORADOR ------ */
+        /* ========================================== */
+
+        function renderView() {
+            const query = searchInput.value.toLowerCase().trim();
+
+            explorer.innerHTML = '';
+
+            const divCarpetas = document.createElement('div');
+            divCarpetas.className = 'folders-grid';
+
+            const divArchivos = document.createElement('div');
+            divArchivos.className = 'files-list-container';
+
+            if (query === '') {
+                navHeader.style.display = currentFolderId === rootId ? 'none' : 'flex';
+
+                const subcarpetas = driveData.carpetas.filter(c => c.padre === currentFolderId);
+                subcarpetas.forEach(c => divCarpetas.appendChild(createFolderCard(c)));
+
+                const archivos = driveData.archivos.filter(a => a.padre === currentFolderId);
+                archivos.forEach(a => divArchivos.appendChild(createFileCard(a)));
+            } else {
+                navHeader.style.display = 'none';
+
+                const carpetasFiltradas = driveData.carpetas.filter(c => c.nombre.toLowerCase().includes(query));
+                carpetasFiltradas.forEach(c => divCarpetas.appendChild(createFolderCard(c)));
+
+                const archivosFiltradas = driveData.archivos.filter(a => a.nombre.toLowerCase().includes(query));
+                archivosFiltradas.forEach(a => divArchivos.appendChild(createFileCard(a)));
+            }
+
+            if (divCarpetas.children.length > 0) explorer.appendChild(divCarpetas);
+            if (divArchivos.children.length > 0) explorer.appendChild(divArchivos);
+        }
+
+        /* ========================================== */
+        /* -------- TARJETAS DE CARPETA ------------- */
+        /* ========================================== */
+
+        function createFolderCard(c) {
+            const div = document.createElement('div');
+
+            div.className = 'folder-card';
+
+            div.innerHTML = `
+                <div class="folder-icon"><svg><use href="#icon-carpeta"></use></svg></div>
+                <h4>${c.nombre}</h4>
+            `;
+
+            div.onclick = () => {
+                history.pushState({ folder: c.id }, "", "#carpeta");
+
+                navigationStack.push(currentFolderId);
+                currentFolderId = c.id;
+
+                tituloCarpeta.textContent = c.nombre;
+                searchInput.value = '';
+
+                renderView();
+            };
+
+            return div;
+        }
+
+        /* ========================================== */
+        /* -------- TARJETAS DE ARCHIVO PDF --------- */
+        /* ========================================== */
+
+        function createFileCard(a) {
+            const div = document.createElement('div');
+
+            div.className = 'file-card';
+            div.style.cursor = 'pointer';
+
+            const embedLink = a.link_ver.replace('/view', '/preview');
+
+            div.innerHTML = `
+                <div class="file-icon pdf-icon"><svg><use href="#icon-pdf"></use></svg></div>
+                <div class="file-info">
+                    <h4>${a.nombre}</h4>
+                    <span>${a.tamano}</span>
+                </div>
+                <div class="file-actions">
+                    <a href="${a.link_descargar}" target="_blank" class="action-btn download-btn" id="download-${a.id}">
+                        <svg><use href="#icon-descargar"></use></svg>
+                    </a>
+                </div>
+            `;
+
+            div.onclick = () => {
+                history.pushState({ modal: 'abierto' }, "", "#pdf");
+
+                modalTitle.textContent = a.nombre;
+                pdfFrame.src = embedLink;
+                modal.style.display = "flex";
+            };
+
+            const downloadBtn = div.querySelector(`#download-${a.id}`);
+
+            downloadBtn.onclick = (e) => e.stopPropagation();
+
+            return div;
+        }
+
+        /* ========================================== */
+        /* -------- NAVEGACIÓN ENTRE CARPETAS ------- */
+        /* ========================================== */
+
+        const irCarpetaPadre = () => {
+            if (navigationStack.length > 0) {
+                currentFolderId = navigationStack.pop();
+
+                const folder = driveData.carpetas.find(c => c.id === currentFolderId);
+
+                tituloCarpeta.textContent = folder ? folder.nombre : "Inicio";
+
+                renderView();
+            }
+        };
+
+        btnVolver.onclick = () => {
+            if (window.location.hash.startsWith('#carpeta')) {
+                history.back();
+            } else {
+                irCarpetaPadre();
+            }
+        };
+
+        /* ========================================== */
+        /* -------- CIERRE DEL VISOR PDF ------------ */
+        /* ========================================== */
+
+        const cerrarModalDoc = () => {
+            if (window.location.hash === '#pdf') {
+                history.back();
+            } else {
+                modal.style.display = 'none';
+                pdfFrame.src = '';
+            }
+        };
+
+        closeModal.onclick = cerrarModalDoc;
+
+        window.onclick = (event) => {
+            if (event.target == modal) cerrarModalDoc();
+        };
+
+        /* ========================================== */
+        /* -------- BÚSQUEDA Y CARGA INICIAL -------- */
+        /* ========================================== */
+
+        searchInput.oninput = renderView;
+
+        renderView();
+
+        /* ========================================== */
+        /* -------- NAVEGACIÓN NATIVA --------------- */
+        /* ========================================== */
+
+        window.addEventListener('popstate', (e) => {
+            let algoEstabaAbierto = false;
+
+            if (modal.style.display === 'flex') {
+                modal.style.display = 'none';
+                pdfFrame.src = '';
+                algoEstabaAbierto = true;
+            }
+            else if (navigationStack.length > 0) {
+                irCarpetaPadre();
+                algoEstabaAbierto = true;
+            }
+
+            if (!algoEstabaAbierto) {
+                window.location.replace("{{ url_for('dashboard') }}");
+            }
+        });
+    });
+</script>
+{% endblock %}
